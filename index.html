@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aletheia · Ecos de la Caverna</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#edce91;--ink:#080f1c;--line:#adbed036}
+body{margin:0;background:var(--ink);color:#fff4da;font:17px/1.65 system-ui,sans-serif}
+nav,main,footer,.wrap{width:min(86%,1160px);margin:auto}
+header{position:relative;isolation:isolate;overflow:hidden;background:#112846}
+canvas,header:after{position:absolute;inset:0;width:100%;height:100%;z-index:-2;image-rendering:pixelated}
+header:after{content:"";z-index:-1;background:linear-gradient(90deg,#060d1dfc 0%,#071122da 25%,transparent 66%),linear-gradient(0deg,var(--ink),transparent 21%,transparent 85%,#080d205e)}
+nav,footer{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+nav{height:84px;border-bottom:1px solid var(--line)}
+small,nav,button,a,.label,summary{font:600 12px/1.5 system-ui;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+nav a{color:white;text-decoration:none;font-size:11px}
+.mark{display:flex;gap:13px;align-items:center;letter-spacing:.25em}
+.mark:before{content:"";width:24px;height:24px;border-radius:100%;box-shadow:-6px 4px var(--gold);transform:rotate(-24deg);margin:0 5px 6px}
+.wrap{padding:clamp(88px,13vh,154px) 0 110px}
+h1,h2,h3,blockquote{font:normal 1em/1.12 Georgia,serif;margin:0}
+h1{font-size:clamp(52px,7.9vw,115px);letter-spacing:.036em;margin:18px 0 0}
+.subtitle{font:italic clamp(27px,3.2vw,47px) Georgia;color:var(--gold)}
+p{color:#c6d1e1;max-width:63ch}
+.wrap p{max-width:420px;color:#eef1f6;margin:28px 0 34px;font-size:18px}
+.cta,button{display:inline-block;background:var(--gold);color:#101423;padding:16px 22px;text-decoration:none;border:0;cursor:pointer;letter-spacing:.1em;border-radius:3px}
+.cta:hover,button:hover{background:#ffe8b9}
+section{padding:76px 0;border-bottom:1px solid var(--line)}
+h2{font-size:clamp(36px,4vw,58px);margin:15px 0 25px}
+h3{font-size:27px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5%}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:8%;align-items:center}
+blockquote{font-size:clamp(27px,3.1vw,44px);line-height:1.28;font-style:italic}
+.grid article{border-top:1px solid #d6bb8666;padding-top:22px}
+.grid p{font-size:16px}
+#sky{margin-top:42px;padding:38px;display:flex;gap:40px;align-items:center;background:linear-gradient(110deg,#142e56,#0d1a30);border:1px solid var(--line)}
+#sky.red{background:linear-gradient(110deg,#501c32,#1a1426)}
+.orb{width:94px;aspect-ratio:1;flex:none;border-radius:50%;background:#e6f6ff;box-shadow:0 0 60px #80cfff9c}
+.red .orb{background:#ff684e;box-shadow:0 0 60px #ff3b4b99}
+#sky button{margin-left:auto;flex:none}
+summary{cursor:pointer;padding:20px 0;border-top:1px solid var(--line)}
+footer{padding:34px 0;color:#96a9c1;font-size:14px}
+@media(max-width:800px){
+nav{height:68px}nav a,nav,small,.label{font-size:10px}
+.duo,.grid{grid-template-columns:1fr;gap:24px}
+.wrap{padding:44px 0 315px}.wrap p{font-size:16px;margin:17px 0}
+header:after{background:linear-gradient(180deg,#071122 0%,#071122ed 40%,transparent 63%,transparent 90%,var(--ink))}
+canvas{top:auto;height:345px}
+section{padding:48px 0}#sky{display:block;padding:24px}.orb{width:56px;margin-bottom:22px}
+footer{flex-wrap:wrap}h1{font-size:11.7vw}
+}
+</style>
+</head>
+<body>
+<header>
+<canvas id="vista" role="img" aria-label="Ilustración conceptual de un viajero que contempla la aldea y el lago entre montañas bajo la luna carmesí."></canvas>
+<nav><span class="mark">Aletheia</span><a href="#clase">Para el aula ↓</a></nav>
+<div class="wrap">
+<span class="label">Prólogo &nbsp; / &nbsp; Los hijos de la noche</span>
+<h1>ALETHEIA</h1>
+<div class="subtitle">Ecos de la Caverna</div>
+<p>Tu pueblo te enseñó que el Sol era malvado. Cada amanecer te quita vida. ¿Qué más necesitarías saber para creerlo?</p>
+<a class="cta" href="#historia">Descubrir la historia &nbsp; ↓</a>
+</div>
+</header>
+<main>
+<section class="duo" id="historia">
+<div><small>La voz del narrador</small><h2>Una aldea bajo la roca</h2>
+<p>Naces en una cueva, en la ladera de una montaña lejana. A la luz de una hoguera, tu familia cuenta cómo la Dama de Carmesí protegió a los últimos supervivientes del ejército solar.</p>
+<p>Con los años, sales a buscar a los vecinos capturados. La voz que escuchaste al nacer vuelve cada vez que subes de nivel. A veces parece dudar de su propio relato.</p></div>
+<blockquote>«Desde entonces, la noche nos pertenece.<br><br>O eso nos enseñaron.»</blockquote>
+</section>
+<section><small>Una noche de juego</small><h2>El camino de vuelta a casa</h2>
+<div class="grid">
+<article><small>01 &nbsp; / &nbsp; Preparar</small><h3>Elige quién eres</h3><p>Personaliza a tu personaje. Fabrica una lanza o un arco y lleva comida para curarte. Al subir de nivel, reparte puntos entre fuerza, agilidad, destreza y resistencia.</p></article>
+<article><small>02 &nbsp; / &nbsp; Explorar</small><h3>Cruza el bosque</h3><p>La aldea y los senderos principales tienen su lugar en el mapa. Las plantas, los animales y los encuentros cambian entre partidas. Cada expedición pide elegir una ruta.</p></article>
+<article><small>03 &nbsp; / &nbsp; Liberar</small><h3>Rescata a la herrera</h3><p>Entra a escondidas en el campamento o enfrenta a los guardias. Si consigues traer de vuelta a la herrera, su taller volverá a abrir y podrás mejorar tus armas.</p></article>
+</div>
+<div id="sky"><div class="orb"></div><div aria-live="polite"><h3 id="phase">Noche azul</h3><p id="risk">La luz del Sol ya no te alcanza. Los guardias patrullan la entrada de la cueva. Aún hay tiempo para rodearlos.</p></div><button id="change" type="button">Invocar luna carmesí</button></div>
+</section>
+<section class="duo" id="clase">
+<div><small>Para conversar en clase</small><h2>¿Qué sabes y qué te han contado?</h2>
+<p>La idea nace de la alegoría de la caverna de Platón. El juego toma de ella la dificultad de cuestionar lo que siempre hemos visto. La aldea, la diosa y los demonios pertenecen a nuestra historia.</p>
+<p>Los acertijos son opcionales. La conversación puede comenzar después de jugar.</p></div>
+<div><blockquote>«Vi que el Sol me hizo daño. ¿Vi también que quería hacerme daño?»</blockquote>
+<p>Invita a cada estudiante a recordar una escena, distinguir lo que observó de lo que interpretó y proponer otra explicación. ¿Qué prueba le haría cambiar de opinión?</p></div>
+</section>
+<section><small>El final del prólogo</small><h2>Hasta los dioses pueden mentir.</h2>
+<details><summary>Revelar el desenlace &nbsp; · &nbsp; contiene spoilers</summary>
+<p>Tras derrotar al Rey de las Mentiras, consigues la llave de la sala de audiencias. Allí el Antiguo Dios Solar puede anticipar tus ataques e imponer su voluntad. Cuando por fin cae, te pide algo extraño.</p>
+<blockquote>«Y todavía no has mirado detrás de ti.»</blockquote>
+<p>Por primera vez aparece la opción <strong>Girar la mirada</strong>. La cámara abandona el diorama de personajes pixel art y se sitúa detrás de tus hombros. En tres dimensiones descubres que toda tu aventura se proyecta sobre la pared de una caverna mayor.</p>
+<p>¿Qué parte de lo que dijo la Dama sigue siendo cierta? El misterio permanece cuando comienza el primer capítulo, <em>El despertar</em>.</p>
+</details></section>
+</main>
+<footer><span class="mark">Aletheia</span><span>Presentación conceptual · RPG de acción en diseño · PC y Android</span></footer>
+<script>
+const button=document.getElementById('change');
+button.onclick=()=>{
+ const red=document.getElementById('sky').classList.toggle('red');
+ document.getElementById('phase').textContent=red?'Luna carmesí':'Noche azul';
+ document.getElementById('risk').textContent=red?'Los sabuesos abren seis ojos. Los guardias se vuelven más fuertes. ¿Te retiras al refugio o arriesgas la expedición por materiales únicos?':'La luz del Sol ya no te alcanza. Los guardias patrullan la entrada de la cueva. Aún hay tiempo para rodearlos.';
+ button.textContent=red?'Volver a la noche azul':'Invocar luna carmesí';
+};
+// Paisaje original a baja resolución. La semilla mantiene el encuadre entre visitas.
+function paint(){
+ const canvas=document.getElementById('vista'), c=canvas.getContext('2d');
+ const H=280,W=Math.round(H*canvas.clientWidth/canvas.clientHeight);
+ canvas.width=W;canvas.height=H;
+ const X=Math.floor(W*(W<420?.60:.745)),Y=75;
+ let seed=349;
+ const r=()=>((seed=seed*16807%2147483647)/2147483647);
+ function box(x,y,w,h,col){c.fillStyle=col;c.fillRect(Math.floor(x),Math.floor(y),Math.ceil(w),Math.ceil(h))}
+ function glow(x,y,size,col){
+  let g=c.createRadialGradient(x,y,0,x,y,size);g.addColorStop(0,col);g.addColorStop(1,'transparent');
+  box(x-size,y-size,size*2,size*2,g);
+ }
+ let sky=c.createLinearGradient(0,0,0,200);
+ ['#080f29','#202c61','#5473a3','#fa9286'].forEach((color,i)=>sky.addColorStop(i/3,color));
+ box(0,0,W,H,sky);
+ for(let i=0;i<W;i++)box(r()*W,r()*135,1,1,r()<.12?'#fffdd9':'#c3dafa66');
+ glow(X,Y,94,'#ff546abb');
+ for(let j=-31;j<=31;j++){
+  let n=Math.floor(Math.sqrt(31*31-j*j));
+  box(X-n,Y+j,n*2+1,1,'rgb(255,'+Math.floor(131-j*1.6)+','+Math.floor(109-j)+')');
+  if(r()<.55)box(X-n+r()*n,Y+j,r()*n,1,'#cf294531');
+ }
+ for(let i=0;i<50;i++){
+  let x=r()*W,y=55+r()*66;
+  for(let j=0;j<6;j++)box(x+r()*34,y+r()*4,4+r()*30,1,'#ffd9bf26');
+ }
+ function fir(x,y,h,col){
+  box(x,y-h,1,h,col);
+  for(let j=2;j<h*.92;j++){
+   let n=Math.floor((.4+r()*.6)*j*.26);
+   box(x-n,y-h+j,2*n+1,1,col);
+  }
+ }
+ ['#485686','#2c406e','#192e57','#0e2243'].forEach((color,k)=>{
+  let drift=0;
+  for(let x=0;x<W;x++){
+   drift=drift*.94+r()*3-1.5;
+   let d=Math.abs(x-X);
+   let y=128+k*18-Math.min(78,d*.54)+16*Math.cos(d*.046+k+x*.003)+drift;
+   if(k===3&&d<74)continue;
+   box(x,y,1,210-y,color);
+   if(k>0&&r()<.38)fir(x,y+5,6+r()*k*5,color);
+  }
+ });
+ box(0,181,W,99,'#214574');
+ for(let i=0;i<W*3;i++){
+  let y=181+r()*74,x=r()*W;
+  box(x,y,1+r()*11,1,Math.abs(x-X)<r()*36?'#ff938688':'#86ccf642');
+ }
+ function hut(x,y,s){
+  box(x-s,y-s,s*2,s,'#2c2339');
+  for(let j=0;j<s+3;j++)box(x-j,y-s*2-2+j,2*j+1,1,'#10162e');
+  box(x-s/2,y-s+2,2,3,'#ffdb88');box(x+2,y-s+2,2,s-2,'#ff9955');
+  glow(x,y-4,14,'#ff832780');
+ }
+ for(let i=0;i<42;i++){
+  let x=X+30+r()*143,y=174+r()*24;
+  box(x,y,30,202-y,'#102344');
+  if(i%4===0)hut(x,y,5+Math.floor(r()*5));else fir(x,y,8+r()*33,'#0a1c38');
+ }
+ for(let i=0;i<4;i++){
+  let x=X+38+i*18,y=192+i%2*5;
+  box(x-10,y,22,204-y,'#102344');hut(x,y,8);
+ }
+ for(let j=0;j<125;j++){
+  let x=X-49-r()*175;
+  fir(x,226,27+r()*57,'#0b1a35');
+ }
+ for(let x=0;x<W;x++){
+  let y=226+Math.sin(x*.038)*6+r()*3;
+  box(x,y,1,72,'#070e21');
+  for(let j=0;j<6;j++)box(x+r()*4,y+r()*11,1,1+r()*4,r()<.2?'#638bc0':'#1c3250');
+  if(x>W-48||x<X-133)fir(x,y,20+r()*99,'#07152a');
+ }
+ const px=X-55,py=Math.floor(226+Math.sin(px*.038)*6);
+ // Viajero de espaldas con capa y espada.
+ const sprite=['    kkkkk   ','   kbhbbbk  ','  kbhbbbbbk ','  kbbbbbbbk ','  kbbbbbbk  ','   kbbbbk   ','  krrrrrrk  ',' krrcccrrkk ',' krrcccrrkbk','kbrcchccrkbk','kbrccchcckk ',' krcccccrk  ',' krccccccrk ','krcccccccrk ','kccccccrkkk ','kkkrkkkbbk  ','  kbk  kbk  ','  kkk  kkk  '];
+ const palette={k:'#050b19',b:'#212139',h:'#ce996d',r:'#eb6651',c:'#922b47'};
+ for(let i=0;i<10;i++)box(px+7+i*1.5,py-12+i,3,2,'#a8c4dc');
+ sprite.forEach((line,j)=>[...line].forEach((sym,i)=>{if(palette[sym])box(px-12+2*i,py-36+j*2,2,2,palette[sym])}));
+ for(let i=0;i<63;i++){
+  let x=r()*W,y=143+r()*100;
+  glow(x,y,4,'#aaffac70');box(x,y,1,1,'#edffad');
+ }
+}
+paint();window.addEventListener('resize',paint);
+</script>
+</body>
+</html>
