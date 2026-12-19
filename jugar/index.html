@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Jugar · Aletheia — Ecos de la Caverna</title>
+<meta name="description" content="Demo jugable de Aletheia: personaliza a tu viajero, fabrica una lanza y rescata a Nara. Funciona en el navegador con teclado y ratón.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Jugar Aletheia · Ecos de la Caverna">
+<meta property="og:description" content="Una noche en el valle: rescata a Nara en esta demo de RPG de acción inspirada en la alegoría de la caverna.">
+<meta property="og:image" content="https://maxiusofmaximus.github.io/aletheia-demo/portada.png">
+<meta property="og:url" content="https://maxiusofmaximus.github.io/aletheia-demo/jugar/">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<meta name="theme-color" content="#070e1c">
 <style>
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -18,6 +26,7 @@ h1{margin:0;font:normal 22px Georgia;letter-spacing:.23em;color:var(--oro)}
 section{position:relative;aspect-ratio:16/9;background:#060d1d;box-shadow:0 12px 50px #03081180;outline:1px solid var(--borde);overflow:hidden}
 canvas{width:100%;height:100%;display:block;outline:none;image-rendering:pixelated}
 #load{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;padding:16px;background:radial-gradient(ellipse at 50% 40%,#203860,#080e1b 80%)}
+#touch{margin-top:12px;max-width:44ch}
 #load strong{font:normal clamp(21px,4vw,42px) Georgia;color:var(--oro)}
 progress{width:min(54vw,320px);accent-color:var(--oro);height:8px}
 footer,aside{font-size:14px;color:#c2cee0}
@@ -34,7 +43,10 @@ details p{max-width:76ch}
 <canvas id="game" width="1280" height="720" tabindex="0" aria-label="Aletheia. Demo de aventura con teclado y ratón."></canvas>
 <div id="load" role="status"><strong>Los hijos de la noche</strong>
 <p id="status">Preparando la aldea…</p><progress id="bar" max="1" value="0"></progress>
-<button id="retry" hidden>Volver a intentar</button></div>
+<button id="retry" hidden>Volver a intentar</button>
+<div id="touch" hidden><p>Esta demo necesita teclado y ratón. En un teléfono o una tableta no se puede jugar todavía.</p>
+<button id="force">Intentar de todos modos</button></div>
+<noscript><p>Activa JavaScript para jugar.</p></noscript></div>
 </section>
 <footer><span><kbd>WASD</kbd> Caminar · <kbd>Mayús</kbd> Correr · <kbd>Espacio</kbd> Esquivar · <kbd>J</kbd> Atacar</span>
 <span><kbd>E</kbd> Recoger o hablar · <kbd>Q</kbd> Comer · <kbd>C</kbd> Fabricar lanza</span></footer>
@@ -51,29 +63,47 @@ const game=el('game');
 el('retry').onclick=()=>location.reload();
 function fail(error){
  console.error(error);
- el('status').textContent='No se pudo iniciar el juego. Prueba Chrome o Edge con aceleración gráfica en un computador.';
+ el('status').textContent='No se pudo iniciar el juego. Prueba Chrome, Edge o Firefox con aceleración gráfica en un computador.';
  el('bar').hidden=true;
  el('retry').hidden=false;
 }
-const loader=document.createElement('script');
-loader.src='Build/Web.loader.js';
-loader.onerror=fail;
-loader.onload=async()=>{
- try{
-  const unity=await createUnityInstance(game,{
-    dataUrl:'Build/Web.data',frameworkUrl:'Build/Web.framework.js',codeUrl:'Build/Web.wasm',
-    companyName:'Aletheia',productName:'Aletheia',productVersion:'0.1',devicePixelRatio:1
-  },progress=>{
-    el('bar').value=progress;
-    el('status').textContent=progress<.99?'Cargando el valle · '+Math.floor(progress*100)+' %':'Iniciando el juego…';
-  });
-  el('load').hidden=true;
-  game.focus({preventScroll:true});
-  el('full').disabled=false;
-  el('full').onclick=()=>unity.SetFullscreen(1);
- }catch(error){fail(error)}
-};
-document.body.appendChild(loader);
+// Tools/PublishDemo.ps1 sustituye 'dev' por un hash del .wasm para que el navegador no reutilice una compilación vieja.
+const BUILD='dc292caac9';
+const q=BUILD==='dev'?'':'?v='+BUILD;
+function webgl2(){try{return !!document.createElement('canvas').getContext('webgl2')}catch(e){return false}}
+function launch(){
+ el('touch').hidden=true;
+ el('bar').hidden=false;
+ el('status').textContent='Preparando la aldea…';
+ if(!webgl2())return fail(new Error('WebGL2 no disponible'));
+ const loader=document.createElement('script');
+ loader.src='Build/Web.loader.js'+q;
+ loader.onerror=()=>fail(new Error('No se pudo cargar Web.loader.js'));
+ loader.onload=async()=>{
+  try{
+   const unity=await createUnityInstance(game,{
+     dataUrl:'Build/Web.data'+q,frameworkUrl:'Build/Web.framework.js'+q,codeUrl:'Build/Web.wasm'+q,
+     companyName:'Aletheia',productName:'Aletheia',productVersion:'0.1',devicePixelRatio:1
+   },progress=>{
+     el('bar').value=progress;
+     el('status').textContent=progress<.99?'Cargando el valle · '+Math.floor(progress*100)+' %':'Iniciando el juego…';
+   });
+   el('load').hidden=true;
+   game.focus({preventScroll:true});
+   el('full').disabled=false;
+   el('full').onclick=()=>unity.SetFullscreen(1);
+   addEventListener('keydown',e=>{if(e.code==='Space'&&e.target===document.body)e.preventDefault()});
+  }catch(error){fail(error)}
+ };
+ document.body.appendChild(loader);
+}
+const touchOnly=matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches;
+if(touchOnly){
+ el('bar').hidden=true;
+ el('status').textContent='';
+ el('touch').hidden=false;
+ el('force').onclick=launch;
+}else launch();
 </script>
 </body>
 </html>
