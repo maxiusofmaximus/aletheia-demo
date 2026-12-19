@@ -87,7 +87,7 @@ function fail(error){
  el('retry').hidden=false;
 }
 // Tools/PublishDemo.ps1 sustituye 'dev' por un hash del .wasm para que el navegador no reutilice una compilación vieja.
-const BUILD='c9cc91b18d';
+const BUILD='61d18fd2f6';
 const q=BUILD==='dev'?'':'?v='+BUILD;
 function webgl2(){try{return !!document.createElement('canvas').getContext('webgl2')}catch(e){return false}}
 // Chrome para Android: el manejador de toques de Unity Web lanza SuspendError. La página intercepta los toques y se los
@@ -101,7 +101,10 @@ function bridgeTouches(){
   const r=game.getBoundingClientRect(),sx=game.width/r.width,sy=game.height/r.height,parts=[];
   for(const m of [active,lingering])for(const [id,t] of m)
    parts.push(id+','+((t.clientX-r.left)*sx).toFixed(1)+','+((r.bottom-t.clientY)*sy).toFixed(1)+','+(began.has(id)?1:0));
+  const hadLingering=lingering.size>0;
   began.clear();lingering.clear();
+  // Un toque muy corto llega como «dedo nuevo» y ya levantado. Sin un segundo mensaje, el juego lo seguiría viendo apoyado.
+  if(hadLingering)setTimeout(()=>{if(!queued){queued=true;requestAnimationFrame(send)}},120);
   if(unityRef)try{unityRef.SendMessage('Prologo','JsTouches',parts.join(';'))}catch(e){console.error(e)}
  };
  const handler=e=>{
