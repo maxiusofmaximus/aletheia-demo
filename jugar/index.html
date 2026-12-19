@@ -62,7 +62,7 @@ details p{max-width:76ch}
 <header><a href="../">← Historia</a><h1>ALETHEIA</h1><button id="full" disabled>Pantalla completa</button></header>
 <section>
 <canvas id="game" width="1280" height="720" tabindex="0" aria-label="Aletheia. Demo de aventura con teclado y ratón."></canvas>
-<div id="load" role="status"><strong>Los hijos de la noche</strong>
+<div id="load" role="status"><strong>Bajo el amparo de la noche</strong>
 <p id="status">Preparando la aldea…</p><progress id="bar" max="1" value="0"></progress>
 <button id="retry" hidden>Volver a intentar</button>
 <noscript><p>Activa JavaScript para jugar.</p></noscript></div>
@@ -87,7 +87,7 @@ function fail(error){
  el('retry').hidden=false;
 }
 // Tools/PublishDemo.ps1 sustituye 'dev' por un hash del .wasm para que el navegador no reutilice una compilación vieja.
-const BUILD='a97223877f';
+const BUILD='c9cc91b18d';
 const q=BUILD==='dev'?'':'?v='+BUILD;
 function webgl2(){try{return !!document.createElement('canvas').getContext('webgl2')}catch(e){return false}}
 // Chrome para Android: el manejador de toques de Unity Web lanza SuspendError. La página intercepta los toques y se los
@@ -102,7 +102,7 @@ function bridgeTouches(){
   for(const m of [active,lingering])for(const [id,t] of m)
    parts.push(id+','+((t.clientX-r.left)*sx).toFixed(1)+','+((r.bottom-t.clientY)*sy).toFixed(1)+','+(began.has(id)?1:0));
   began.clear();lingering.clear();
-  if(unityRef)try{unityRef.SendMessage('Los hijos de la noche','JsTouches',parts.join(';'))}catch(e){console.error(e)}
+  if(unityRef)try{unityRef.SendMessage('Prologo','JsTouches',parts.join(';'))}catch(e){console.error(e)}
  };
  const handler=e=>{
   if(e.target!==game)return;
