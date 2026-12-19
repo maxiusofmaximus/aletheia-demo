@@ -2,7 +2,13 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Aletheia">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <title>Jugar · Aletheia — Ecos de la Caverna</title>
 <meta name="description" content="Demo jugable de Aletheia: personaliza a tu viajero, fabrica una lanza y rescata a Nara. Funciona en el navegador con teclado y ratón.">
 <meta property="og:type" content="website">
@@ -26,17 +32,32 @@ h1{margin:0;font:normal 22px Georgia;letter-spacing:.23em;color:var(--oro)}
 section{position:relative;aspect-ratio:16/9;background:#060d1d;box-shadow:0 12px 50px #03081180;outline:1px solid var(--borde);overflow:hidden}
 canvas{width:100%;height:100%;display:block;outline:none;image-rendering:pixelated}
 #load{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;padding:16px;background:radial-gradient(ellipse at 50% 40%,#203860,#080e1b 80%)}
-#touch{margin-top:12px;max-width:44ch}
 #load strong{font:normal clamp(21px,4vw,42px) Georgia;color:var(--oro)}
 progress{width:min(54vw,320px);accent-color:var(--oro);height:8px}
 footer,aside{font-size:14px;color:#c2cee0}
 kbd{font:600 13px system-ui;color:#f8e4bc}
 aside{border-top:1px solid var(--borde);padding:14px 0}
 details p{max-width:76ch}
+#rotate{position:fixed;inset:0;z-index:9;display:none;place-content:center;justify-items:center;text-align:center;background:#070e1c;padding:24px;gap:10px}
+#rotate strong{font:normal 24px Georgia;color:var(--oro)}
+#rotate span{font-size:54px;display:block;animation:giro 2.4s ease-in-out infinite}
+@keyframes giro{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+.hint-touch{display:none}
 @media(max-width:650px){header{padding:10px 0}h1{display:none}footer{padding:12px 0}body{font-size:14px}}
+/* Teléfonos y tabletas: el juego ocupa toda la pantalla y no se desplaza ni se acerca con los dedos. */
+@media(pointer:coarse){
+ html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:#060d1d;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+ main{width:100vw;min-width:0;margin:0}
+ header,footer,aside{display:none}
+ section{position:fixed;inset:0;aspect-ratio:auto;outline:0;box-shadow:none}
+ canvas{touch-action:none}
+ .hint-desktop{display:none}.hint-touch{display:inline}
+}
+@media(pointer:coarse) and (orientation:portrait){#rotate{display:grid}}
 </style>
 </head>
 <body>
+<div id="rotate" role="alert"><span>⟳</span><strong>Gira el teléfono</strong><p>Aletheia se juega en horizontal.</p></div>
 <main>
 <header><a href="../">← Historia</a><h1>ALETHEIA</h1><button id="full" disabled>Pantalla completa</button></header>
 <section>
@@ -44,17 +65,15 @@ details p{max-width:76ch}
 <div id="load" role="status"><strong>Los hijos de la noche</strong>
 <p id="status">Preparando la aldea…</p><progress id="bar" max="1" value="0"></progress>
 <button id="retry" hidden>Volver a intentar</button>
-<div id="touch" hidden><p>Esta demo necesita teclado y ratón. En un teléfono o una tableta no se puede jugar todavía.</p>
-<button id="force">Intentar de todos modos</button></div>
 <noscript><p>Activa JavaScript para jugar.</p></noscript></div>
 </section>
-<footer><span><kbd>WASD</kbd> Caminar · <kbd>Mayús</kbd> Correr · <kbd>Espacio</kbd> Esquivar · <kbd>J</kbd> Atacar</span>
+<footer><span class="hint-desktop"><kbd>WASD</kbd> Caminar · <kbd>Mayús</kbd> Correr · <kbd>Espacio</kbd> Esquivar · <kbd>J</kbd> Atacar</span>
 <span><kbd>E</kbd> Recoger o hablar · <kbd>Q</kbd> Comer · <kbd>C</kbd> Fabricar lanza</span></footer>
 <aside>
 <details><summary>¿Cómo rescato a Nara?</summary>
 <p>Elige tu aspecto y pulsa «Comenzar la noche». Usa Intro para pasar el relato. Sigue el sendero a la derecha. Recoge dos haces de madera con E y fabrica una lanza con C. Cruza el puente, derrota a los cuatro custodios y habla con la herrera. Si la noche se vuelve roja, los enemigos se fortalecen hasta que vuelve el azul.</p>
 </details>
-<p>Demo técnica · Usa un computador con teclado y ratón. La partida se reinicia si recargas la página.</p>
+<p>Demo técnica · Funciona con teclado y ratón en computador y con controles táctiles en Android e iOS. La partida se reinicia si recargas la página.</p>
 </aside>
 </main>
 <script>
@@ -63,16 +82,49 @@ const game=el('game');
 el('retry').onclick=()=>location.reload();
 function fail(error){
  console.error(error);
- el('status').textContent='No se pudo iniciar el juego. Prueba Chrome, Edge o Firefox con aceleración gráfica en un computador.';
+ el('status').textContent='No se pudo iniciar el juego. Prueba con una versión reciente de Chrome, Safari, Edge o Firefox y con la aceleración gráfica activada.';
  el('bar').hidden=true;
  el('retry').hidden=false;
 }
 // Tools/PublishDemo.ps1 sustituye 'dev' por un hash del .wasm para que el navegador no reutilice una compilación vieja.
-const BUILD='dc292caac9';
+const BUILD='6006112629';
 const q=BUILD==='dev'?'':'?v='+BUILD;
 function webgl2(){try{return !!document.createElement('canvas').getContext('webgl2')}catch(e){return false}}
+// Chrome para Android: el manejador de toques de Unity Web lanza SuspendError. La página intercepta los toques y se los
+// pasa al juego (Prologue.JsTouches) con posiciones en píxeles del lienzo, origen abajo a la izquierda.
+let unityRef=null;
+const coarse=matchMedia('(pointer:coarse)').matches;
+function bridgeTouches(){
+ const active=new Map(),lingering=new Map(),began=new Set();let queued=false,fullscreenDone=false;
+ const send=()=>{
+  queued=false;
+  const r=game.getBoundingClientRect(),sx=game.width/r.width,sy=game.height/r.height,parts=[];
+  for(const m of [active,lingering])for(const [id,t] of m)
+   parts.push(id+','+((t.clientX-r.left)*sx).toFixed(1)+','+((r.bottom-t.clientY)*sy).toFixed(1)+','+(began.has(id)?1:0));
+  began.clear();lingering.clear();
+  if(unityRef)try{unityRef.SendMessage('Los hijos de la noche','JsTouches',parts.join(';'))}catch(e){console.error(e)}
+ };
+ const handler=e=>{
+  if(e.target!==game)return;
+  e.stopImmediatePropagation();
+  if(e.cancelable)e.preventDefault();
+  for(const t of e.changedTouches){
+   const id=t.identifier;
+   if(e.type==='touchstart'){active.set(id,t);began.add(id)}
+   else if(e.type==='touchmove')active.set(id,t);
+   else{if(began.has(id))lingering.set(id,t);active.delete(id)}
+  }
+  if(e.type==='touchend'&&!fullscreenDone){ // Android: pantalla completa y horizontal. iOS no lo permite en Safari.
+   fullscreenDone=true;
+   const d=document.documentElement;
+   if(!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen({navigationUI:'hide'}).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{});
+  }
+  if(!queued){queued=true;requestAnimationFrame(send)}
+ };
+ for(const n of ['touchstart','touchmove','touchend','touchcancel'])addEventListener(n,handler,{capture:true,passive:false});
+}
+if(coarse)bridgeTouches();
 function launch(){
- el('touch').hidden=true;
  el('bar').hidden=false;
  el('status').textContent='Preparando la aldea…';
  if(!webgl2())return fail(new Error('WebGL2 no disponible'));
@@ -81,29 +133,22 @@ function launch(){
  loader.onerror=()=>fail(new Error('No se pudo cargar Web.loader.js'));
  loader.onload=async()=>{
   try{
-   const unity=await createUnityInstance(game,{
+   const unity=unityRef=await createUnityInstance(game,{
      dataUrl:'Build/Web.data'+q,frameworkUrl:'Build/Web.framework.js'+q,codeUrl:'Build/Web.wasm'+q,
-     companyName:'Aletheia',productName:'Aletheia',productVersion:'0.1',devicePixelRatio:1
+     companyName:'Aletheia',productName:'Aletheia',productVersion:'0.1',devicePixelRatio:matchMedia('(pointer:coarse)').matches?Math.min(devicePixelRatio||1,2):1
    },progress=>{
      el('bar').value=progress;
      el('status').textContent=progress<.99?'Cargando el valle · '+Math.floor(progress*100)+' %':'Iniciando el juego…';
    });
    el('load').hidden=true;
    game.focus({preventScroll:true});
-   el('full').disabled=false;
-   el('full').onclick=()=>unity.SetFullscreen(1);
+   if(!coarse){el('full').disabled=false;el('full').onclick=()=>unity.SetFullscreen(1)}
    addEventListener('keydown',e=>{if(e.code==='Space'&&e.target===document.body)e.preventDefault()});
   }catch(error){fail(error)}
  };
  document.body.appendChild(loader);
 }
-const touchOnly=matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches;
-if(touchOnly){
- el('bar').hidden=true;
- el('status').textContent='';
- el('touch').hidden=false;
- el('force').onclick=launch;
-}else launch();
+launch();
 </script>
 </body>
 </html>

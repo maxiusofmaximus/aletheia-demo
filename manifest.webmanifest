@@ -1,0 +1,17 @@
+{
+  "name": "Aletheia · Ecos de la Caverna",
+  "short_name": "Aletheia",
+  "description": "Demo jugable de Aletheia. Una noche en el valle.",
+  "start_url": "./jugar/",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#070e1c",
+  "theme_color": "#070e1c",
+  "lang": "es",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"},
+    {"src": "favicon.svg", "sizes": "any", "type": "image/svg+xml"}
+  ]
+}
