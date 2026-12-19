@@ -32,7 +32,11 @@ h1{margin:0;font:normal 22px Georgia;letter-spacing:.23em;color:var(--oro)}
 section{position:relative;aspect-ratio:16/9;background:#060d1d;box-shadow:0 12px 50px #03081180;outline:1px solid var(--borde);overflow:hidden}
 canvas{width:100%;height:100%;display:block;outline:none;image-rendering:pixelated}
 #load{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;padding:16px;background:radial-gradient(ellipse at 50% 40%,#203860,#080e1b 80%)}
-#load strong{font:normal clamp(21px,4vw,42px) Georgia;color:var(--oro)}
+#load strong{font:normal clamp(21px,4vw,42px) Georgia;color:var(--oro);letter-spacing:.14em}
+#load em{font:normal clamp(12px,1.8vw,16px) Georgia;color:#9fb3cf;letter-spacing:.2em;text-transform:uppercase;margin-top:2px}
+#run{width:min(46vw,300px);height:auto;aspect-ratio:3/1;image-rendering:pixelated;margin:6px 0 2px}
+#tip{min-height:3.2em;max-width:min(78vw,520px);margin:14px 0 0;font-size:clamp(12px,1.9vw,15px);line-height:1.5;color:#c9d6ea;transition:opacity .35s}
+#tip b{color:var(--oro);font-weight:600;letter-spacing:.1em;text-transform:uppercase;font-size:.8em;display:block;margin-bottom:2px}
 progress{width:min(54vw,320px);accent-color:var(--oro);height:8px}
 footer,aside{font-size:14px;color:#c2cee0}
 kbd{font:600 13px system-ui;color:#f8e4bc}
@@ -62,10 +66,68 @@ details p{max-width:76ch}
 <header><a href="../">← Historia</a><h1>ALETHEIA</h1><button id="full" disabled>Pantalla completa</button></header>
 <section>
 <canvas id="game" width="1280" height="720" tabindex="0" aria-label="Aletheia. Demo de aventura con teclado y ratón."></canvas>
-<div id="load" role="status"><strong>Bajo el amparo de la noche</strong>
+<div id="load" role="status"><strong>ALETHEIA</strong><em>Ecos de la caverna</em>
+<canvas id="run" width="96" height="32" aria-hidden="true"></canvas>
 <p id="status">Preparando la aldea…</p><progress id="bar" max="1" value="0"></progress>
+<p id="tip" aria-live="off"></p>
 <button id="retry" hidden>Volver a intentar</button>
 <noscript><p>Activa JavaScript para jugar.</p></noscript></div>
+<script>
+/* Pantalla de carga: un viajero corre por un sendero nocturno y rotan consejos del juego. */
+(()=>{
+ const L=document.getElementById('load'),cv=document.getElementById('run'),x=cv.getContext('2d'),tp=document.getElementById('tip');
+ const pick=a=>a[Math.random()*a.length|0];
+ const skin=pick(['#f6bd8c','#c2774e','#87472f','#583230']),hair=pick(['#512835','#e99839','#ded3bb','#1e1c36']),cape=pick(['#eb4544','#24bebb','#8754d9','#d48e31']);
+ const O='#0c0c23',R=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(Math.round(a),Math.round(b),w,h)};
+ const T=[
+  ['Comida','Las bayas y la comida curan. En Aletheia no hay pociones: cuida lo que recoges.'],
+  ['Esquivar','Esquivar da un instante de inmunidad. Úsalo justo antes del golpe, no después.'],
+  ['Combate','Mira los hombros del rival: se echan atrás un momento antes de atacar. Nara te lo enseñará.'],
+  ['Fabricar','Dos haces de madera bastan para una lanza. Tiene más alcance que las manos.'],
+  ['La luna','Cuando la luna se tiñe de carmesí, los animales callan y los demonios enloquecen. Resiste hasta que la noche vuelva a ser azul.'],
+  ['Atributos','Reparte fuerza, agilidad, destreza con armas y resistencia. Cada uno cambia cómo juegas.'],
+  ['Acertijos','Los acertijos son opcionales. Nadie te obliga a resolverlos para avanzar.'],
+  ['Rescates','Rescatar a la gente de la aldea puede enseñarte nuevas acciones.'],
+  ['El libro','El relato inicial se puede saltar o releer: retrocede con ← o con el botón «Atrás».'],
+  ['La aldea','Hablar con los aldeanos importa: conocen los síntomas de la noche, aunque no sus causas.'],
+  ['Descanso','Si caes, el campamento más cercano te espera. Descansa y vuelve con la mente fría.'],
+  ['El sol','Bajo el sol directo perderás vida. La sombra y la noche son tus aliadas.'],
+  ['Exploración','Sal del sendero: los claros guardan recursos, rastros y encuentros que no verás en el camino.'],
+  ['Recoger','Acércate a un objeto y pulsa E (o el botón táctil) para recogerlo.']
+ ];
+ let ti=Math.random()*T.length|0;
+ const show=()=>{tp.style.opacity=0;setTimeout(()=>{const t=T[ti++%T.length];tp.innerHTML='<b>Consejo · '+t[0]+'</b>'+t[1];tp.style.opacity=1},350)};
+ show();const iv=setInterval(()=>{if(L.hidden){clearInterval(iv);return}show()},5200);
+ let t0=performance.now();
+ function leg(X,up,c){R(X,22-up,5,7,O);R(X+1,23-up,3,4,c);R(X+1,27-up,4,2,'#683c36')}
+ function frame(now){
+  if(L.hidden)return;
+  const t=(now-t0)/1000,ph=t*9.5,sw=Math.sin(ph),bob=Math.abs(Math.cos(ph))>.7?0:1;
+  x.clearRect(0,0,96,32);
+  // suelo y estrellas
+  for(let i=0;i<14;i++){x.globalAlpha=.4+.4*Math.sin(t*2+i);R((i*37+5)%96,(i*13)%14,1,1,'#fff')}
+  x.globalAlpha=1;R(0,29,96,3,'#143a4a');
+  for(let i=0;i<14;i++){R(((i*19-t*60)%100+100)%100-4,30+i%2,3+i%3,1,i%2?'#1d5560':'#2d7480')}
+  for(let i=0;i<3;i++){const px=((i*43-t*32)%140+140)%140-20;R(px,17,5,12,'#0a1830');R(px+1,13,3,5,'#0a1830')}
+  const bx=38,by=bob;
+  // polvo
+  for(let i=0;i<4;i++){x.globalAlpha=.5-i*.12;R(bx-6-i*5-((t*30)%3),27-i%2*2,2,2,'#a8c3d8')}
+  x.globalAlpha=1;
+  // capa ondeando
+  const fl=Math.sin(ph*.9)*1.5;
+  R(bx-9-fl,11+by,9,8,O);R(bx-8-fl,12+by,8,6,cape);
+  leg(bx+3+sw*4,Math.max(0,Math.cos(ph))*3,'#4b3a38');leg(bx+3-sw*4,Math.max(0,-Math.cos(ph))*3,'#4b3a38');
+  // torso y brazos
+  R(bx+1,10+by,12,13,O);R(bx+2,11+by,10,11,cape);R(bx+4,12+by,6,9,'#4a5a82');R(bx+3,18+by,8,2,'#bf8041');
+  R(bx+1+sw*3,13+by,3,3,skin);R(bx+10-sw*3,13+by,3,3,skin);
+  // cabeza
+  R(bx-1,0+by,16,13,O);R(bx,1+by,14,11,skin);R(bx,1+by,14,4,hair);R(bx,1+by,2,8,hair);
+  R(bx+7,6+by,2,3,O);R(bx+11,6+by,2,3,O);R(bx+8,6+by,1,1,'#ffdc83');R(bx+12,6+by,1,1,'#ffdc83');
+  requestAnimationFrame(frame);
+ }
+ requestAnimationFrame(frame);
+})();
+</script>
 </section>
 <footer><span class="hint-desktop"><kbd>WASD</kbd> Caminar · <kbd>Mayús</kbd> Correr · <kbd>Espacio</kbd> Esquivar · <kbd>J</kbd> Atacar</span>
 <span><kbd>E</kbd> Recoger o hablar · <kbd>Q</kbd> Comer · <kbd>C</kbd> Fabricar lanza</span></footer>
@@ -87,7 +149,7 @@ function fail(error){
  el('retry').hidden=false;
 }
 // Tools/PublishDemo.ps1 sustituye 'dev' por un hash del .wasm para que el navegador no reutilice una compilación vieja.
-const BUILD='4267270b64';
+const BUILD='c584812086';
 const q=BUILD==='dev'?'':'?v='+BUILD;
 function webgl2(){try{return !!document.createElement('canvas').getContext('webgl2')}catch(e){return false}}
 // Chrome para Android: el manejador de toques de Unity Web lanza SuspendError. La página intercepta los toques y se los
