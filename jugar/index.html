@@ -87,7 +87,7 @@ function fail(error){
  el('retry').hidden=false;
 }
 // Tools/PublishDemo.ps1 sustituye 'dev' por un hash del .wasm para que el navegador no reutilice una compilación vieja.
-const BUILD='4b1c08bf5c';
+const BUILD='a97223877f';
 const q=BUILD==='dev'?'':'?v='+BUILD;
 function webgl2(){try{return !!document.createElement('canvas').getContext('webgl2')}catch(e){return false}}
 // Chrome para Android: el manejador de toques de Unity Web lanza SuspendError. La página intercepta los toques y se los
