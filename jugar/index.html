@@ -31,13 +31,15 @@ button:hover,a:hover,summary:hover{color:#fff}
 h1{margin:0;font:normal 22px Georgia;letter-spacing:.23em;color:var(--oro)}
 section{position:relative;aspect-ratio:16/9;background:#060d1d;box-shadow:0 12px 50px #03081180;outline:1px solid var(--borde);overflow:hidden}
 canvas{width:100%;height:100%;display:block;outline:none;image-rendering:pixelated}
-#load{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;padding:16px;background:radial-gradient(ellipse at 50% 40%,#203860,#080e1b 80%)}
-#load strong{font:normal clamp(21px,4vw,42px) Georgia;color:var(--oro);letter-spacing:.14em}
-#load em{font:normal clamp(12px,1.8vw,16px) Georgia;color:#9fb3cf;letter-spacing:.2em;text-transform:uppercase;margin-top:2px}
-#run{width:min(46vw,300px);height:auto;aspect-ratio:3/1;image-rendering:pixelated;margin:6px 0 2px}
-#tip{min-height:3.2em;max-width:min(78vw,520px);margin:14px 0 0;font-size:clamp(12px,1.9vw,15px);line-height:1.5;color:#c9d6ea;transition:opacity .35s}
+#load{position:absolute;inset:0;background:#050b22;overflow:hidden}
+#load canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+#lt{position:absolute;left:6%;top:9%;width:min(44%,430px);text-align:left;text-shadow:0 2px 12px #050b22,0 0 3px #050b22}
+#lt strong{display:block;font:normal clamp(24px,5.2vw,58px) Georgia;color:var(--oro);letter-spacing:.14em}
+#lt em{display:block;font:italic clamp(13px,2.1vw,22px) Georgia;color:#e9cf93;letter-spacing:.06em;margin:2px 0 clamp(8px,2vw,18px)}
+#status{margin:0 0 6px;font-size:clamp(12px,1.7vw,15px);color:#e3ebf7}
+#tip{min-height:4.6em;margin:14px 0 0;font-size:clamp(12px,1.7vw,15px);line-height:1.5;color:#d3def0;transition:opacity .35s}
 #tip b{color:var(--oro);font-weight:600;letter-spacing:.1em;text-transform:uppercase;font-size:.8em;display:block;margin-bottom:2px}
-progress{width:min(54vw,320px);accent-color:var(--oro);height:8px}
+progress{width:min(100%,300px);accent-color:var(--oro);height:8px}
 footer,aside{font-size:14px;color:#c2cee0}
 kbd{font:600 13px system-ui;color:#f8e4bc}
 aside{border-top:1px solid var(--borde);padding:14px 0}
@@ -66,19 +68,16 @@ details p{max-width:76ch}
 <header><a href="../">← Historia</a><h1>ALETHEIA</h1><button id="full" disabled>Pantalla completa</button></header>
 <section>
 <canvas id="game" width="1280" height="720" tabindex="0" aria-label="Aletheia. Demo de aventura con teclado y ratón."></canvas>
-<div id="load" role="status"><strong>ALETHEIA</strong><em>Ecos de la caverna</em>
-<canvas id="run" width="96" height="32" aria-hidden="true"></canvas>
+<div id="load" role="status"><canvas id="lbg" aria-hidden="true"></canvas><canvas id="lfg" aria-hidden="true"></canvas>
+<div id="lt"><strong>ALETHEIA</strong><em>Ecos de la caverna</em>
 <p id="status">Preparando la aldea…</p><progress id="bar" max="1" value="0"></progress>
 <p id="tip" aria-live="off"></p>
 <button id="retry" hidden>Volver a intentar</button>
-<noscript><p>Activa JavaScript para jugar.</p></noscript></div>
+<noscript><p>Activa JavaScript para jugar.</p></noscript></div></div>
 <script>
-/* Pantalla de carga: un viajero corre por un sendero nocturno y rotan consejos del juego. */
+/* Pantalla de carga: el paisaje de la portada y de la escena del río, con el viajero del juego avanzando según el progreso. */
 (()=>{
- const L=document.getElementById('load'),cv=document.getElementById('run'),x=cv.getContext('2d'),tp=document.getElementById('tip');
- const pick=a=>a[Math.random()*a.length|0];
- const skin=pick(['#f6bd8c','#c2774e','#87472f','#583230']),hair=pick(['#512835','#e99839','#ded3bb','#1e1c36']),cape=pick(['#eb4544','#24bebb','#8754d9','#d48e31']);
- const O='#0c0c23',R=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(Math.round(a),Math.round(b),w,h)};
+ const L=document.getElementById('load'),bg=document.getElementById('lbg'),fg=document.getElementById('lfg'),tp=document.getElementById('tip');
  const T=[
   ['Comida','Las bayas y la comida curan. En Aletheia no hay pociones: cuida lo que recoges.'],
   ['Esquivar','Esquivar da un instante de inmunidad. Úsalo justo antes del golpe, no después.'],
@@ -98,31 +97,82 @@ details p{max-width:76ch}
  let ti=Math.random()*T.length|0;
  const show=()=>{tp.style.opacity=0;setTimeout(()=>{const t=T[ti++%T.length];tp.innerHTML='<b>Consejo · '+t[0]+'</b>'+t[1];tp.style.opacity=1},350)};
  show();const iv=setInterval(()=>{if(L.hidden){clearInterval(iv);return}show()},5200);
- let t0=performance.now();
- function leg(X,up,c){R(X,22-up,5,7,O);R(X+1,23-up,3,4,c);R(X+1,27-up,4,2,'#683c36')}
+ // Fotogramas reales del personaje (32×38), exportados del juego.
+ const SPR=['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'].map(s=>{const i=new Image();i.src='data:image/png;base64,'+s;return i});
+ const H=280;let W=498,flies=[];
+ function paint(){
+  const c=bg.getContext('2d');
+  W=Math.round(H*Math.max(1.2,L.clientWidth/Math.max(1,L.clientHeight)));
+  bg.width=fg.width=W;bg.height=fg.height=H;
+  const X=Math.floor(W*(W<420?.62:.72)),Y=72;
+  let seed=349;
+  const r=()=>((seed=seed*16807%2147483647)/2147483647);
+  const box=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.floor(x),Math.floor(y),Math.ceil(w),Math.ceil(h))};
+  const glow=(x,y,size,col)=>{const g=c.createRadialGradient(x,y,0,x,y,size);g.addColorStop(0,col);g.addColorStop(1,'transparent');box(x-size,y-size,size*2,size*2,g)};
+  const sky=c.createLinearGradient(0,0,0,200);
+  ['#050b22','#1d2a5e','#3b4a86','#5d6fae'].forEach((col,i)=>sky.addColorStop(i/3,col));
+  box(0,0,W,H,sky);
+  for(let i=0;i<W;i++)box(r()*W,r()*135,1,1,r()<.12?'#fffdd9':'#c3dafa66');
+  // Luna llena y pálida (la noche azul: la luna carmesí no es de este mundo tranquilo).
+  glow(X,Y,90,'#7f96ff55');glow(X,Y,46,'#fff0c455');
+  for(let j=-30;j<=30;j++){
+   const n=Math.floor(Math.sqrt(30*30-j*j));
+   box(X-n,Y+j,n*2+1,1,'rgb(246,'+Math.floor(236-Math.abs(j)*.5)+','+Math.floor(214-j*.6)+')');
+   if(r()<.5)box(X-n+r()*n,Y+j,r()*n,1,'#8d91c444');
+  }
+  for(let i=0;i<50;i++){const x=r()*W,y=55+r()*66;for(let j=0;j<6;j++)box(x+r()*34,y+r()*4,4+r()*30,1,'#b8c8ff1a')}
+  const fir=(x,y,h,col)=>{box(x,y-h,1,h,col);for(let j=2;j<h*.92;j++){const n=Math.floor((.4+r()*.6)*j*.26);box(x-n,y-h+j,2*n+1,1,col)}};
+  ['#45598f','#283a6c','#192e57','#0e2243'].forEach((col,k)=>{
+   let drift=0;
+   for(let x=0;x<W;x++){
+    drift=drift*.94+r()*3-1.5;
+    const d=Math.abs(x-X);
+    const y=128+k*18-Math.min(78,d*.54)+16*Math.cos(d*.046+k+x*.003)+drift;
+    if(k===3&&d<74)continue;
+    box(x,y,1,210-y,col);
+    if(k>0&&r()<.38)fir(x,y+5,6+r()*k*5,col);
+   }
+  });
+  box(0,181,W,99,'#214574');
+  for(let i=0;i<W*3;i++){const y=181+r()*74,x=r()*W;box(x,y,1+r()*11,1,Math.abs(x-X)<r()*36?'#ffe9b088':'#86ccf642')}
+  const hut=(x,y,s)=>{
+   box(x-s,y-s,s*2,s,'#2c2339');
+   for(let j=0;j<s+3;j++)box(x-j,y-s*2-2+j,2*j+1,1,'#10162e');
+   box(x-s/2,y-s+2,2,3,'#ffdb88');box(x+2,y-s+2,2,s-2,'#ff9955');
+   glow(x,y-4,14,'#ff832780');
+  };
+  for(let i=0;i<42;i++){const x=X+30+r()*143,y=174+r()*24;box(x,y,30,202-y,'#102344');if(i%4===0)hut(x,y,5+Math.floor(r()*5));else fir(x,y,8+r()*33,'#0a1c38')}
+  for(let i=0;i<4;i++){const x=X+38+i*18,y=192+i%2*5;box(x-10,y,22,204-y,'#102344');hut(x,y,8)}
+  for(let j=0;j<125;j++){const x=X-49-r()*175;fir(x,226,27+r()*57,'#0b1a35')}
+  for(let x=0;x<W;x++){
+   const y=226+Math.sin(x*.038)*6+r()*3;
+   box(x,y,1,72,'#070e21');
+   for(let j=0;j<6;j++)box(x+r()*4,y+r()*11,1,1+r()*4,r()<.2?'#638bc0':'#1c3250');
+   if(x>W-48||x<X-133)fir(x,y,20+r()*99,'#07152a');
+  }
+  flies=[];for(let i=0;i<48;i++)flies.push([r()*W,143+r()*100,r()*30]);
+ }
+ paint();addEventListener('resize',paint);
+ const g=fg.getContext('2d');
+ window.loadProgress=0;let shown=0;
  function frame(now){
   if(L.hidden)return;
-  const t=(now-t0)/1000,ph=t*9.5,sw=Math.sin(ph),bob=Math.abs(Math.cos(ph))>.7?0:1;
-  x.clearRect(0,0,96,32);
-  // suelo y estrellas
-  for(let i=0;i<14;i++){x.globalAlpha=.4+.4*Math.sin(t*2+i);R((i*37+5)%96,(i*13)%14,1,1,'#fff')}
-  x.globalAlpha=1;R(0,29,96,3,'#143a4a');
-  for(let i=0;i<14;i++){R(((i*19-t*60)%100+100)%100-4,30+i%2,3+i%3,1,i%2?'#1d5560':'#2d7480')}
-  for(let i=0;i<3;i++){const px=((i*43-t*32)%140+140)%140-20;R(px,17,5,12,'#0a1830');R(px+1,13,3,5,'#0a1830')}
-  const bx=38,by=bob;
-  // polvo
-  for(let i=0;i<4;i++){x.globalAlpha=.5-i*.12;R(bx-6-i*5-((t*30)%3),27-i%2*2,2,2,'#a8c3d8')}
-  x.globalAlpha=1;
-  // capa ondeando
-  const fl=Math.sin(ph*.9)*1.5;
-  R(bx-9-fl,11+by,9,8,O);R(bx-8-fl,12+by,8,6,cape);
-  leg(bx+3+sw*4,Math.max(0,Math.cos(ph))*3,'#4b3a38');leg(bx+3-sw*4,Math.max(0,-Math.cos(ph))*3,'#4b3a38');
-  // torso y brazos
-  R(bx+1,10+by,12,13,O);R(bx+2,11+by,10,11,cape);R(bx+4,12+by,6,9,'#4a5a82');R(bx+3,18+by,8,2,'#bf8041');
-  R(bx+1+sw*3,13+by,3,3,skin);R(bx+10-sw*3,13+by,3,3,skin);
-  // cabeza
-  R(bx-1,0+by,16,13,O);R(bx,1+by,14,11,skin);R(bx,1+by,14,4,hair);R(bx,1+by,2,8,hair);
-  R(bx+7,6+by,2,3,O);R(bx+11,6+by,2,3,O);R(bx+8,6+by,1,1,'#ffdc83');R(bx+12,6+by,1,1,'#ffdc83');
+  const t=now/1000;
+  g.clearRect(0,0,W,H);
+  for(const f of flies){
+   const a=Math.max(0,.5+.7*Math.sin(t*1.2+f[2]));
+   const x=f[0]+Math.sin(t*.45+f[2])*5,y=f[1]+Math.cos(t*.55+f[2]*1.3)*3;
+   g.globalAlpha=a*.3;g.fillStyle='#aaffac';g.fillRect(x-1,y-1,3,3);
+   g.globalAlpha=a;g.fillStyle='#edffad';g.fillRect(x,y,1,1);
+  }
+  g.globalAlpha=1;
+  // El viajero camina por la orilla de izquierda a derecha según avanza la carga.
+  shown+=(window.loadProgress-shown)*.06;
+  const px=Math.round(10+shown*(W-90)),moving=Math.abs(window.loadProgress-shown)>.002||window.loadProgress<.99;
+  const frameIx=moving?[0,1,0,2][Math.floor(t*7)%4]:0;
+  const py=Math.floor(226+Math.sin(px*.038)*6)+3,hop=moving&&frameIx===0?1:0;
+  g.fillStyle='#000';g.globalAlpha=.35;g.fillRect(px+14,py-2,36,5);g.globalAlpha=1;
+  if(SPR[frameIx].complete){g.imageSmoothingEnabled=false;g.drawImage(SPR[frameIx],px,py-76-hop*2,64,76)}
   requestAnimationFrame(frame);
  }
  requestAnimationFrame(frame);
@@ -149,7 +199,7 @@ function fail(error){
  el('retry').hidden=false;
 }
 // Tools/PublishDemo.ps1 sustituye 'dev' por un hash del .wasm para que el navegador no reutilice una compilación vieja.
-const BUILD='c584812086';
+const BUILD='b41e90ff0c';
 const q=BUILD==='dev'?'':'?v='+BUILD;
 function webgl2(){try{return !!document.createElement('canvas').getContext('webgl2')}catch(e){return false}}
 // Chrome para Android: el manejador de toques de Unity Web lanza SuspendError. La página intercepta los toques y se los
@@ -202,7 +252,7 @@ function launch(){
      dataUrl:'Build/Web.data'+q,frameworkUrl:'Build/Web.framework.js'+q,codeUrl:'Build/Web.wasm'+q,
      companyName:'Aletheia',productName:'Aletheia',productVersion:'0.1',devicePixelRatio:matchMedia('(pointer:coarse)').matches?Math.min(devicePixelRatio||1,2):1
    },progress=>{
-     el('bar').value=progress;
+     el('bar').value=progress;window.loadProgress=progress;
      el('status').textContent=progress<.99?'Cargando el valle · '+Math.floor(progress*100)+' %':'Iniciando el juego…';
    });
    el('load').hidden=true;
