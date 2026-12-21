@@ -20,7 +20,7 @@
 body{margin:0;background:var(--ink);color:#fff4da;font:17px/1.65 system-ui,sans-serif}
 nav,main,footer,.wrap{width:min(86%,1160px);margin:auto}
 header{position:relative;isolation:isolate;overflow:hidden;background:#112846}
-canvas,header:after{position:absolute;inset:0;width:100%;height:100%;z-index:-2;image-rendering:pixelated}
+#vista,header:after{position:absolute;inset:0;width:100%;height:100%;z-index:-2;image-rendering:pixelated}#vista{object-fit:cover;object-position:68% 100%}
 header:after{content:"";z-index:-1;background:linear-gradient(90deg,#060d1dfc 0%,#071122da 25%,transparent 66%),linear-gradient(0deg,var(--ink),transparent 21%,transparent 85%,#080d205e)}
 nav,footer{display:flex;align-items:center;justify-content:space-between;gap:1rem}
 nav{height:84px;border-bottom:1px solid var(--line)}
@@ -58,7 +58,7 @@ nav{height:68px}nav a,nav,small,.label{font-size:10px}
 .duo,.grid{grid-template-columns:1fr;gap:24px}
 .wrap{padding:44px 0 315px}.wrap p{font-size:16px;margin:17px 0}
 header:after{background:linear-gradient(180deg,#071122 0%,#071122ed 40%,transparent 63%,transparent 90%,var(--ink))}
-canvas{top:auto;height:345px}
+#vista{top:auto;height:345px}
 section{padding:48px 0}#sky{display:block;padding:24px}.orb{width:56px;margin-bottom:22px}
 footer{flex-wrap:wrap}h1{font-size:11.7vw}
 }
@@ -66,7 +66,7 @@ footer{flex-wrap:wrap}h1{font-size:11.7vw}
 </head>
 <body>
 <header>
-<canvas id="vista" role="img" aria-label="Ilustración conceptual de un viajero que contempla la aldea y el lago entre montañas bajo la luna carmesí."></canvas>
+<img id="vista" src="portada.png" width="1280" height="820" alt="Un viajero de capa roja contempla, desde la ribera, el lago y las cabañas iluminadas entre montañas bajo una luna llena.">
 <nav><span class="mark">Aletheia</span><a href="#clase">Para el aula ↓</a></nav>
 <div class="wrap">
 <span class="label">Prólogo &nbsp; / &nbsp; Bajo el amparo de la noche</span>
@@ -116,93 +116,6 @@ button.onclick=()=>{
  document.getElementById('risk').textContent=red?'Los sabuesos abren seis ojos. Los guardias se vuelven más fuertes. ¿Te retiras al refugio o arriesgas la expedición por materiales únicos?':'La luz del Sol ya no te alcanza. Los guardias patrullan la entrada de la cueva. Aún hay tiempo para rodearlos.';
  button.textContent=red?'Volver a la noche azul':'Ver la luna carmesí';
 };
-// Paisaje original a baja resolución. La semilla mantiene el encuadre entre visitas.
-function paint(){
- const canvas=document.getElementById('vista'), c=canvas.getContext('2d');
- const H=280,W=Math.round(H*canvas.clientWidth/canvas.clientHeight);
- canvas.width=W;canvas.height=H;
- const X=Math.floor(W*(W<420?.60:.745)),Y=75;
- let seed=349;
- const r=()=>((seed=seed*16807%2147483647)/2147483647);
- function box(x,y,w,h,col){c.fillStyle=col;c.fillRect(Math.floor(x),Math.floor(y),Math.ceil(w),Math.ceil(h))}
- function glow(x,y,size,col){
-  let g=c.createRadialGradient(x,y,0,x,y,size);g.addColorStop(0,col);g.addColorStop(1,'transparent');
-  box(x-size,y-size,size*2,size*2,g);
- }
- let sky=c.createLinearGradient(0,0,0,200);
- ['#080f29','#202c61','#5473a3','#fa9286'].forEach((color,i)=>sky.addColorStop(i/3,color));
- box(0,0,W,H,sky);
- for(let i=0;i<W;i++)box(r()*W,r()*135,1,1,r()<.12?'#fffdd9':'#c3dafa66');
- glow(X,Y,94,'#ff546abb');
- for(let j=-31;j<=31;j++){
-  let n=Math.floor(Math.sqrt(31*31-j*j));
-  box(X-n,Y+j,n*2+1,1,'rgb(255,'+Math.floor(131-j*1.6)+','+Math.floor(109-j)+')');
-  if(r()<.55)box(X-n+r()*n,Y+j,r()*n,1,'#cf294531');
- }
- for(let i=0;i<50;i++){
-  let x=r()*W,y=55+r()*66;
-  for(let j=0;j<6;j++)box(x+r()*34,y+r()*4,4+r()*30,1,'#ffd9bf26');
- }
- function fir(x,y,h,col){
-  box(x,y-h,1,h,col);
-  for(let j=2;j<h*.92;j++){
-   let n=Math.floor((.4+r()*.6)*j*.26);
-   box(x-n,y-h+j,2*n+1,1,col);
-  }
- }
- ['#485686','#2c406e','#192e57','#0e2243'].forEach((color,k)=>{
-  let drift=0;
-  for(let x=0;x<W;x++){
-   drift=drift*.94+r()*3-1.5;
-   let d=Math.abs(x-X);
-   let y=128+k*18-Math.min(78,d*.54)+16*Math.cos(d*.046+k+x*.003)+drift;
-   if(k===3&&d<74)continue;
-   box(x,y,1,210-y,color);
-   if(k>0&&r()<.38)fir(x,y+5,6+r()*k*5,color);
-  }
- });
- box(0,181,W,99,'#214574');
- for(let i=0;i<W*3;i++){
-  let y=181+r()*74,x=r()*W;
-  box(x,y,1+r()*11,1,Math.abs(x-X)<r()*36?'#ff938688':'#86ccf642');
- }
- function hut(x,y,s){
-  box(x-s,y-s,s*2,s,'#2c2339');
-  for(let j=0;j<s+3;j++)box(x-j,y-s*2-2+j,2*j+1,1,'#10162e');
-  box(x-s/2,y-s+2,2,3,'#ffdb88');box(x+2,y-s+2,2,s-2,'#ff9955');
-  glow(x,y-4,14,'#ff832780');
- }
- for(let i=0;i<42;i++){
-  let x=X+30+r()*143,y=174+r()*24;
-  box(x,y,30,202-y,'#102344');
-  if(i%4===0)hut(x,y,5+Math.floor(r()*5));else fir(x,y,8+r()*33,'#0a1c38');
- }
- for(let i=0;i<4;i++){
-  let x=X+38+i*18,y=192+i%2*5;
-  box(x-10,y,22,204-y,'#102344');hut(x,y,8);
- }
- for(let j=0;j<125;j++){
-  let x=X-49-r()*175;
-  fir(x,226,27+r()*57,'#0b1a35');
- }
- for(let x=0;x<W;x++){
-  let y=226+Math.sin(x*.038)*6+r()*3;
-  box(x,y,1,72,'#070e21');
-  for(let j=0;j<6;j++)box(x+r()*4,y+r()*11,1,1+r()*4,r()<.2?'#638bc0':'#1c3250');
-  if(x>W-48||x<X-133)fir(x,y,20+r()*99,'#07152a');
- }
- const px=X-55,py=Math.floor(226+Math.sin(px*.038)*6);
- // Viajero de espaldas con capa y espada.
- const sprite=['    kkkkk   ','   kbhbbbk  ','  kbhbbbbbk ','  kbbbbbbbk ','  kbbbbbbk  ','   kbbbbk   ','  krrrrrrk  ',' krrcccrrkk ',' krrcccrrkbk','kbrcchccrkbk','kbrccchcckk ',' krcccccrk  ',' krccccccrk ','krcccccccrk ','kccccccrkkk ','kkkrkkkbbk  ','  kbk  kbk  ','  kkk  kkk  '];
- const palette={k:'#050b19',b:'#212139',h:'#ce996d',r:'#eb6651',c:'#922b47'};
- for(let i=0;i<10;i++)box(px+7+i*1.5,py-12+i,3,2,'#a8c4dc');
- sprite.forEach((line,j)=>[...line].forEach((sym,i)=>{if(palette[sym])box(px-12+2*i,py-36+j*2,2,2,palette[sym])}));
- for(let i=0;i<63;i++){
-  let x=r()*W,y=143+r()*100;
-  glow(x,y,4,'#aaffac70');box(x,y,1,1,'#edffad');
- }
-}
-paint();window.addEventListener('resize',paint);
 </script>
 </body>
 </html>
