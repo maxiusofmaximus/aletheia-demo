@@ -180,7 +180,7 @@ details p{max-width:76ch}
 </script>
 </section>
 <footer><span class="hint-desktop"><kbd>WASD</kbd> Caminar · <kbd>Mayús</kbd> Correr · <kbd>Espacio</kbd> Esquivar · <kbd>J</kbd> Atacar</span>
-<span><kbd>E</kbd> Recoger o hablar · <kbd>Q</kbd> Comer · <kbd>C</kbd> Fabricar lanza</span></footer>
+<span><kbd>E</kbd> Recoger o hablar · <kbd>Q</kbd> Comer · <kbd>C</kbd> Fabricar · <kbd>1–8</kbd> Barra rápida</span></footer>
 <aside>
 <details><summary>¿Cómo rescato a Nara?</summary>
 <p>Elige tu aspecto y pulsa «Comenzar la noche». Usa Intro para pasar el relato. Sigue el sendero a la derecha. Recoge dos haces de madera con E y fabrica una lanza con C. Cruza el puente, derrota a los cuatro custodios y habla con la herrera. Si la noche se vuelve roja, los enemigos se fortalecen hasta que vuelve el azul.</p>
@@ -199,7 +199,7 @@ function fail(error){
  el('retry').hidden=false;
 }
 // Tools/PublishDemo.ps1 sustituye 'dev' por un hash del .wasm para que el navegador no reutilice una compilación vieja.
-const BUILD='ad63830b07';
+const BUILD='ae88126cb9';
 const q=BUILD==='dev'?'':'?v='+BUILD;
 function webgl2(){try{return !!document.createElement('canvas').getContext('webgl2')}catch(e){return false}}
 // Chrome para Android: el manejador de toques de Unity Web lanza SuspendError. La página intercepta los toques y se los
