@@ -10,10 +10,10 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <title>Jugar · Aletheia — Ecos de la Caverna</title>
-<meta name="description" content="Demo jugable de Aletheia: personaliza a tu viajero, fabrica una lanza y rescata a Nara. Funciona en el navegador con teclado y ratón.">
+<meta name="description" content="Demo jugable de Aletheia: personaliza a tu viajero, sal de tu casa y explora un mundo abierto. Funciona en el navegador con teclado y ratón.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Jugar Aletheia · Ecos de la Caverna">
-<meta property="og:description" content="Una noche en el valle: rescata a Nara en esta demo de RPG de acción inspirada en la alegoría de la caverna.">
+<meta property="og:description" content="Tu casa, tu aldea y un mundo abierto en esta demo de RPG de acción inspirada en la alegoría de la caverna.">
 <meta property="og:image" content="https://maxiusofmaximus.github.io/aletheia-demo/portada.png">
 <meta property="og:url" content="https://maxiusofmaximus.github.io/aletheia-demo/jugar/">
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
@@ -81,12 +81,12 @@ details p{max-width:76ch}
  const T=[
   ['Comida','Las bayas y la comida curan. En Aletheia no hay pociones: cuida lo que recoges.'],
   ['Esquivar','Esquivar da un instante de inmunidad. Úsalo justo antes del golpe, no después.'],
-  ['Combate','Mira los hombros del rival: se echan atrás un momento antes de atacar. Nara te lo enseñará.'],
+  ['Combate','Mira los hombros del rival: se echan atrás un momento antes de atacar.'],
   ['Fabricar','Dos haces de madera bastan para una lanza. Tiene más alcance que las manos.'],
   ['La luna','Cuando la luna se tiñe de carmesí, los animales callan y los demonios enloquecen. Resiste hasta que la noche vuelva a ser azul.'],
   ['Atributos','Reparte fuerza, agilidad, destreza con armas y resistencia. Cada uno cambia cómo juegas.'],
   ['Acertijos','Los acertijos son opcionales. Nadie te obliga a resolverlos para avanzar.'],
-  ['Rescates','Rescatar a la gente de la aldea puede enseñarte nuevas acciones.'],
+  ['Tu casa','Junto al fuego del hogar puedes descansar y cocinar. En el taller se fabrica.'],
   ['El libro','El relato inicial se puede saltar o releer: retrocede con ← o con el botón «Atrás».'],
   ['La aldea','Hablar con los aldeanos importa: conocen los síntomas de la noche, aunque no sus causas.'],
   ['Descanso','Si caes, el campamento más cercano te espera. Descansa y vuelve con la mente fría.'],
@@ -182,10 +182,10 @@ details p{max-width:76ch}
 <footer><span class="hint-desktop"><kbd>WASD</kbd> Caminar · <kbd>Mayús</kbd> Correr · <kbd>Espacio</kbd> Esquivar · <kbd>J</kbd> Atacar</span>
 <span><kbd>E</kbd> Recoger o hablar · <kbd>Q</kbd> Comer · <kbd>C</kbd> Fabricar · <kbd>1–8</kbd> Barra rápida</span></footer>
 <aside>
-<details><summary>¿Cómo rescato a Nara?</summary>
-<p>Elige tu aspecto y pulsa «Comenzar la noche». Usa Intro para pasar el relato. Sigue el sendero a la derecha. Recoge dos haces de madera con E y fabrica una lanza con C. Cruza el puente, derrota a los cuatro custodios y habla con la herrera. Si la noche se vuelve roja, los enemigos se fortalecen hasta que vuelve el azul.</p>
+<details><summary>¿Por dónde empiezo?</summary>
+<p>Elige tu aspecto y pulsa «Comenzar la noche». Usa Intro para pasar el relato. Empiezas en tu casa. Sal por la puerta con E y ve hacia la izquierda: el sacerdote está en la plaza de la aldea. Con dos haces de madera se fabrica una lanza (C). El camino de la derecha lleva al puente y a los primeros enemigos. Si la noche se vuelve roja, los enemigos se fortalecen hasta que vuelve el azul.</p>
 </details>
-<p>Demo técnica · Funciona con teclado y ratón en computador y con controles táctiles en Android e iOS. La partida se reinicia si recargas la página.</p>
+<p>Demo técnica · Funciona con teclado y ratón en computador y con controles táctiles en Android. En iOS no está probada. La partida se guarda en este navegador.</p>
 </aside>
 </main>
 <script>
@@ -199,7 +199,7 @@ function fail(error){
  el('retry').hidden=false;
 }
 // Tools/PublishDemo.ps1 sustituye 'dev' por un hash del .wasm para que el navegador no reutilice una compilación vieja.
-const BUILD='4f289f6606';
+const BUILD='e93573fa23';
 const q=BUILD==='dev'?'':'?v='+BUILD;
 function webgl2(){try{return !!document.createElement('canvas').getContext('webgl2')}catch(e){return false}}
 // Chrome para Android: el manejador de toques de Unity Web lanza SuspendError. La página intercepta los toques y se los
