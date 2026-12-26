@@ -1,7 +1,7 @@
 {
-  "name": "Aletheia · Ecos de la Caverna",
+  "name": "Aletheia · Bajo el amparo de la noche",
   "short_name": "Aletheia",
-  "description": "Demo jugable de Aletheia. Una noche en el valle.",
+  "description": "Demo jugable de Aletheia. Vive en un pueblo de Loen o empieza un camino que acaba en un dios.",
   "start_url": "./jugar/",
   "scope": "./",
   "display": "fullscreen",

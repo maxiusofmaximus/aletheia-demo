@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Aletheia · Ecos de la Caverna</title>
-<meta name="description" content="Aletheia es un RPG de acción inspirado en la alegoría de la caverna de Platón. Presentación para familias y docentes y demo jugable en el navegador.">
+<title>Aletheia · Bajo el amparo de la noche</title>
+<meta name="description" content="Aletheia es un RPG de mundo abierto en pixel art. Vive en un pueblo del reino de Loen, aprende un oficio o empieza uno de los veintidós caminos. Demo gratuita en el navegador.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Aletheia · Ecos de la Caverna">
-<meta property="og:description" content="Hasta los dioses pueden mentir. Un RPG de acción para preguntarse por qué creemos en lo que vemos.">
+<meta property="og:title" content="Aletheia · Bajo el amparo de la noche">
+<meta property="og:description" content="Hay veintidós caminos para dejar de ser una persona corriente. También puedes abrir una panadería.">
 <meta property="og:url" content="https://maxiusofmaximus.github.io/aletheia-demo/">
 <meta property="og:image" content="https://maxiusofmaximus.github.io/aletheia-demo/portada.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -46,11 +46,15 @@ h3{font-size:27px;margin:12px 0}
 blockquote{font-size:clamp(27px,3.1vw,44px);line-height:1.28;font-style:italic}
 .grid article{border-top:1px solid #d6bb8666;padding-top:22px}
 .grid p{font-size:16px}
-#sky{margin-top:42px;padding:38px;display:flex;gap:40px;align-items:center;background:linear-gradient(110deg,#142e56,#0d1a30);border:1px solid var(--line)}
-#sky.red{background:linear-gradient(110deg,#501c32,#1a1426)}
-.orb{width:94px;aspect-ratio:1;flex:none;border-radius:50%;background:#e6f6ff;box-shadow:0 0 60px #80cfff9c}
-.red .orb{background:#ff684e;box-shadow:0 0 60px #ff3b4b99}
-#sky button{margin-left:auto;flex:none}
+.shots{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:38px}
+figure{margin:0}figure img{display:block;width:100%;height:auto;border-radius:4px;border:1px solid var(--line)}
+figcaption{color:#c6d1e1;font-size:15px;margin-top:9px}
+.seq{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin:36px 0 14px;padding:0;list-style:none}
+.seq li{display:grid;place-items:center;aspect-ratio:1;border:1px solid var(--line);border-radius:50%;font:clamp(15px,2.3vw,28px) Georgia,serif;color:var(--gold);background:rgba(237,206,145,calc(var(--n)*.055))}
+.seq li:last-child{background:var(--gold);color:#101423;box-shadow:0 0 34px #edce9188}
+.keys{display:grid;grid-template-columns:repeat(2,1fr);gap:4px 6%;margin:30px 0 0}
+.keys div{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding:9px 0}
+.keys dt{color:var(--gold)}.keys dd{margin:0;text-align:right}
 summary{cursor:pointer;padding:20px 0;border-top:1px solid var(--line)}
 footer{padding:34px 0;color:#96a9c1;font-size:14px}
 @media(max-width:800px){
@@ -59,63 +63,75 @@ nav{height:68px}nav a,nav,small,.label{font-size:10px}
 .wrap{padding:44px 0 315px}.wrap p{font-size:16px;margin:17px 0}
 header:after{background:linear-gradient(180deg,#071122 0%,#071122ed 40%,transparent 63%,transparent 90%,var(--ink))}
 #vista{top:auto;height:345px}
-section{padding:48px 0}#sky{display:block;padding:24px}.orb{width:56px;margin-bottom:22px}
+section{padding:48px 0}.shots{grid-template-columns:1fr}.keys{grid-template-columns:1fr}
 footer{flex-wrap:wrap}h1{font-size:11.7vw}
 }
 </style>
 </head>
 <body>
 <header>
-<img id="vista" src="portada.png" width="1280" height="820" alt="Un viajero de capa roja contempla, desde la ribera, el lago y las cabañas iluminadas entre montañas bajo una luna llena.">
-<nav><span class="mark">Aletheia</span><a href="#clase">Para el aula ↓</a></nav>
+<img id="vista" src="portada.png" width="1280" height="820" alt="Una persona con capa roja contempla el lago y las cabañas iluminadas entre montañas, de noche.">
+<nav><span class="mark">Aletheia</span><a href="#controles">Cómo se juega ↓</a></nav>
 <div class="wrap">
-<span class="label">Prólogo &nbsp; / &nbsp; Bajo el amparo de la noche</span>
+<span class="label">RPG de mundo abierto &nbsp; / &nbsp; Demo gratuita</span>
 <h1>ALETHEIA</h1>
-<div class="subtitle">Ecos de la Caverna</div>
-<p>Tu pueblo te enseñó en qué creer. Nadie te ha explicado por qué algunas noches la luna se vuelve roja. ¿Qué necesitarías ver para dudar?</p>
+<div class="subtitle">Bajo el amparo de la noche</div>
+<p>Hay veintidós caminos para dejar de ser una persona corriente. Todos empiezan con una poción. Nadie te obliga a beberla.</p>
 <a class="cta" href="https://maxiusofmaximus.github.io/aletheia-demo/jugar/">▶ &nbsp; Jugar la demo</a>
-<a class="story" href="#historia">Leer la historia &nbsp; ↓</a>
+<a class="story" href="#historia">Conocer el mundo &nbsp; ↓</a>
 </div>
 </header>
 <main>
 <section class="duo" id="historia">
-<div><small>La voz del narrador</small><h2>Una casa en el reino de Loen</h2>
-<p>Creces en una aldea junto al bosque, en unas tierras que cuida Nix, la diosa de la noche. Tus padres son cazadores. Un día salen hacia la montaña, prometen volver antes de la primera nevada y no regresan.</p>
-<p>Años después vives en su casa y nadie te dice qué hacer con tu vida. El anciano sacerdote que te crió cuenta la historia, y a veces parece dudar de su propio relato.</p></div>
-<blockquote>«Desde entonces, la noche nos ampara.<br><br>O eso nos enseñaron.»</blockquote>
+<div><h2>Una casa en Lamud</h2>
+<p>Lamud es un pueblo del reino de Loen, a un par de horas de Tingen en coche de caballos. Allí la luna es roja todas las noches y a nadie le extraña. De la gente cuida Nix, la diosa de la noche.</p>
+<p>Vives en la casa de tus padres. Eran cazadores, prometieron volver antes de la primera nevada y no lo hicieron. Sobre la mesa del taller sigue abierto el último mapa que dibujó tu madre. La ruta se corta a medio camino.</p></div>
+<blockquote>«Vayas a donde vayas, esta puerta sigue siendo la tuya.»</blockquote>
 </section>
-<section><small>Una noche de juego</small><h2>El mundo empieza en tu puerta</h2>
+<section>
+<h2>De la Secuencia 9 a la 0</h2>
+<p>Quien bebe la primera poción de un camino despierta con un don y entra en la Secuencia 9. Cuanto más bajo es el número, mayor es el poder y más fácil es perder la razón. Al final está la Secuencia 0, y en cada camino solo cabe un dios.</p>
+<ol class="seq" aria-label="Secuencias, de la 9 a la 0"><li style="--n:0">9</li><li style="--n:1">8</li><li style="--n:2">7</li><li style="--n:3">6</li><li style="--n:4">5</li><li style="--n:5">4</li><li style="--n:6">3</li><li style="--n:7">2</li><li style="--n:8">1</li><li style="--n:9">0</li></ol>
+</section>
+<section>
+<h2>También puedes no hacer nada de eso</h2>
 <div class="grid">
-<article><small>01 &nbsp; / &nbsp; Preparar</small><h3>Elige quién eres</h3><p>Personaliza a tu personaje. Fabrica una lanza o un arco y lleva comida para curarte. Al subir de nivel, reparte puntos entre fuerza, agilidad, destreza y resistencia.</p></article>
-<article><small>02 &nbsp; / &nbsp; Explorar</small><h3>Cruza el bosque</h3><p>La aldea y los senderos principales tienen su lugar en el mapa. Las plantas, los animales y los encuentros cambian entre partidas. Cada expedición pide elegir una ruta.</p></article>
-<article><small>03 &nbsp; / &nbsp; Vivir</small><h3>Busca tu sitio</h3><p>Abre una tienda, aprende un oficio, resuelve un caso en Tingen o viaja a Backlund. También puedes elegir una iglesia y seguir su camino, o dedicarte a la caza.</p></article>
+<article><h3>Ten un oficio</h3><p>Abre una tienda, cose abrigos, hornea pan o compra terrenos. Se cobra en libras, soli y peniques.</p></article>
+<article><h3>Resuelve un caso</h3><p>En Tingen buscan a alguien que sepa mirar. Registra el lugar, habla con los testigos y acusa solo cuando tengas la prueba.</p></article>
+<article><h3>Sal de caza</h3><p>El mapa está abierto desde el primer día. Los enemigos avisan antes de golpear, y cuanto más te acercas al castillo del Sol, más peligrosos son.</p></article>
 </div>
-<div id="sky"><div class="orb"></div><div aria-live="polite"><h3 id="phase">Noche azul</h3><p id="risk">El valle está en calma. Los guardias patrullan el puente. Aún hay tiempo para rodearlos.</p></div><button id="change" type="button">Ver la luna carmesí</button></div>
+<div class="shots">
+<figure><img src="capturas/tingen.jpg" width="960" height="540" loading="lazy" alt=""><figcaption>La estación de Tingen. Las ciudades se recorren a tamaño real y la cámara gira.</figcaption></figure>
+<figure><img src="capturas/lamud.jpg" width="960" height="540" loading="lazy" alt=""><figcaption>La plaza de Lamud, de noche.</figcaption></figure>
+<figure><img src="capturas/taberna.jpg" width="960" height="540" loading="lazy" alt=""><figcaption>Se puede entrar en tabernas, tiendas, hoteles e iglesias.</figcaption></figure>
+<figure><img src="capturas/casa.jpg" width="960" height="540" loading="lazy" alt=""><figcaption>Tu casa.</figcaption></figure>
+</div>
+</section>
+<section id="controles">
+<h2>Cómo se juega</h2>
+<p>En el navegador, sin instalar nada y sin cuenta. En el teléfono los controles aparecen en la pantalla: gíralo y juega en horizontal. La partida se guarda en tu dispositivo.</p>
+<dl class="keys">
+<div><dt>W A S D</dt><dd>Caminar</dd></div>
+<div><dt>Mayús</dt><dd>Correr</dd></div>
+<div><dt>Espacio</dt><dd>Esquivar</dd></div>
+<div><dt>J o clic</dt><dd>Usar lo que llevas en la mano</dd></div>
+<div><dt>E</dt><dd>Hablar, recoger, entrar</dd></div>
+<div><dt>1 a 8</dt><dd>Elegir en la barra</dd></div>
+<div><dt>I</dt><dd>Mochila</dd></div>
+<div><dt>M</dt><dd>Mapa</dd></div>
+<div><dt>Z y X</dt><dd>Girar la cámara</dd></div>
+<div><dt>V</dt><dd>Acercar o alejar</dd></div>
+<div><dt>G</dt><dd>Saludar, rezar, bailar</dd></div>
+<div><dt>Esc</dt><dd>Pausa y guía</dd></div>
+</dl>
 </section>
 <section class="duo" id="clase">
-<div><small>Para conversar en clase</small><h2>¿Qué sabes y qué te han contado?</h2>
-<p>La idea nace de la alegoría de la caverna de Platón. El juego toma de ella la dificultad de cuestionar lo que siempre hemos visto. La aldea, la diosa y los demonios pertenecen a nuestra historia.</p>
-<p>Los acertijos son opcionales. La conversación puede comenzar después de jugar.</p></div>
-<div><blockquote>«Vi la luna roja y vi enloquecer a los animales. ¿Vi también quién lo hizo?»</blockquote>
-<p>Invita a cada estudiante a recordar una escena, distinguir lo que observó de lo que interpretó y proponer otra explicación. ¿Qué prueba le haría cambiar de opinión?</p></div>
+<div><h2>Para conversar en clase</h2>
+<p>Aletheia nació de una pregunta para el colegio: ¿cómo lograr que alguien se pregunte por qué cree en lo que ve? La idea viene de la alegoría de la caverna, de Platón. En el juego no hay exámenes: el cuaderno separa lo que viste de lo que te contaron, y no te corrige.</p></div>
+<div><blockquote>«Los animales callaron cuando creció la luna. ¿Vi también por qué?»</blockquote>
+<p>Pide a cada estudiante que recuerde una escena, distinga lo que observó de lo que supuso y proponga otra explicación. ¿Qué prueba le haría cambiar de opinión?</p></div>
 </section>
-<section><small>El final del prólogo</small><h2>Hasta los dioses pueden mentir.</h2>
-<details><summary>Revelar el desenlace &nbsp; · &nbsp; contiene spoilers</summary>
-<p>El último enemigo del prólogo es el Rey de las Mentiras y los Engaños. Cuando por fin cae, te dice algo extraño.</p>
-<blockquote>«Y todavía no has mirado detrás de ti.»</blockquote>
-<p>Por primera vez aparece la opción <strong>Girar la mirada</strong>. La cámara abandona el diorama de personajes pixel art y se sitúa detrás de tus hombros. En tres dimensiones descubres que toda tu aventura cabía en las páginas de un libro.</p>
-<p>¿Qué parte de lo que te contaron sigue siendo cierta? El misterio permanece cuando comienza el primer capítulo, <em>El despertar</em>.</p>
-</details></section>
 </main>
-<footer><span class="mark">Aletheia</span><a href="https://maxiusofmaximus.github.io/aletheia-demo/jugar/">Jugar la demo · Teclado y ratón →</a></footer>
-<script>
-const button=document.getElementById('change');
-button.onclick=()=>{
- const red=document.getElementById('sky').classList.toggle('red');
- document.getElementById('phase').textContent=red?'Luna carmesí':'Noche azul';
- document.getElementById('risk').textContent=red?'Los sabuesos abren seis ojos. Los guardias se vuelven más fuertes. ¿Te retiras al refugio o arriesgas la expedición por materiales únicos?':'El valle está en calma. Los guardias patrullan el puente. Aún hay tiempo para rodearlos.';
- button.textContent=red?'Volver a la noche azul':'Ver la luna carmesí';
-};
-</script>
+<footer><span class="mark">Aletheia</span><span>Proyecto de aficionados inspirado en la novela <em>Lord of Mysteries</em>. Sin relación con su autor ni con sus editores.</span><a href="https://maxiusofmaximus.github.io/aletheia-demo/jugar/">Jugar la demo →</a></footer>
 </body>
 </html>
