@@ -1,7 +1,7 @@
 {
-  "name": "Aletheia · Bajo el amparo de la noche",
+  "name": "Aletheia",
   "short_name": "Aletheia",
-  "description": "Demo jugable de Aletheia. Vive en un pueblo de Loen o empieza un camino que acaba en un dios.",
+  "description": "Demo jugable de Aletheia. Vive en un pueblo o empieza un camino que acaba en un dios.",
   "start_url": "./jugar/",
   "scope": "./",
   "display": "fullscreen",

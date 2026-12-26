@@ -10,7 +10,7 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <title>Jugar · Aletheia</title>
-<meta name="description" content="Demo jugable de Aletheia: vive en un pueblo de Loen, aprende un oficio o empieza un camino que acaba en un dios. Se juega en el navegador, con teclado o con el dedo.">
+<meta name="description" content="Demo jugable de Aletheia: vive en un pueblo, aprende un oficio o empieza un camino que acaba en un dios. Se juega en el navegador, con teclado o con el dedo.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Jugar Aletheia">
 <meta property="og:description" content="Hay veintidós caminos para dejar de ser una persona corriente. También puedes abrir una panadería.">
@@ -63,13 +63,27 @@ details p{max-width:76ch}
 </style>
 </head>
 <body>
+<script>
+// El idioma sale del país, con la misma regla que el juego (Voice.jslib): español en España y Latinoamérica, inglés en el resto.
+const HISPANO=(()=>{try {
+      var z = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+      if (z.indexOf('/') < 0 || z.indexOf('Etc/') === 0) return -1;
+      if (/^(Europe\/Madrid|Atlantic\/Canary|Africa\/(Ceuta|Malabo)|Pacific\/(Easter|Galapagos)|Chile\/|Mexico\/|Brazil\/|Cuba)/.test(z)) return 1;
+      if (z.indexOf('America/') !== 0) return 0;
+      // En América se descartan Estados Unidos, Canadá, Groenlandia y el Caribe de habla inglesa, francesa y neerlandesa.
+      return /\/(New_York|Detroit|Kentucky|Louisville|Indiana|Indianapolis|Fort_Wayne|Knox_IN|Chicago|Menominee|North_Dakota|Denver|Shiprock|Boise|Phoenix|Los_Angeles|Anchorage|Juneau|Sitka|Metlakatla|Yakutat|Nome|Adak|Atka|St_Johns|Halifax|Glace_Bay|Moncton|Goose_Bay|Toronto|Montreal|Nipigon|Thunder_Bay|Iqaluit|Pangnirtung|Winnipeg|Rainy_River|Resolute|Rankin_Inlet|Regina|Swift_Current|Edmonton|Cambridge_Bay|Yellowknife|Inuvik|Dawson|Dawson_Creek|Fort_Nelson|Creston|Whitehorse|Vancouver|Blanc-Sablon|Atikokan|Coral_Harbour|Nuuk|Godthab|Danmarkshavn|Scoresbysund|Thule|Jamaica|Port_of_Spain|Barbados|Nassau|Belize|Guyana|Paramaribo|Cayenne|Martinique|Guadeloupe|St_Barthelemy|Marigot|Miquelon|Curacao|Aruba|Kralendijk|Lower_Princes|Port-au-Prince|Antigua|Anguilla|Dominica|Grenada|Montserrat|St_Kitts|St_Lucia|St_Thomas|Virgin|St_Vincent|Tortola|Cayman|Grand_Turk)/.test(z) ? 0 : 1;
+    } catch (e) { return -1; }})();
+const EN=HISPANO===0||HISPANO<0&&!/^es/i.test(navigator.language||'');
+const DI=(es,en)=>EN?en:es;
+if(EN){document.documentElement.lang='en';document.title='Play · Aletheia'}
+</script>
 <div id="rotate" role="alert"><span>⟳</span><strong>Gira el teléfono</strong><p>Aletheia se juega en horizontal.</p></div>
 <main>
 <header><a href="../">← Historia</a><h1>ALETHEIA</h1><button id="full" disabled>Pantalla completa</button></header>
 <section>
 <canvas id="game" width="1280" height="720" tabindex="0" aria-label="Aletheia. Demo de aventura con teclado, ratón o pantalla táctil."></canvas>
 <div id="load" role="status"><canvas id="lbg" aria-hidden="true"></canvas><canvas id="lfg" aria-hidden="true"></canvas>
-<div id="lt"><strong>ALETHEIA</strong><em>Bajo el amparo de la noche</em>
+<div id="lt"><strong>ALETHEIA</strong>
 <p id="status">Preparando el pueblo…</p><progress id="bar" max="1" value="0"></progress>
 <p id="tip" aria-live="off"></p>
 <button id="retry" hidden>Volver a intentar</button>
@@ -79,23 +93,38 @@ details p{max-width:76ch}
 (()=>{
  const L=document.getElementById('load'),bg=document.getElementById('lbg'),fg=document.getElementById('lfg'),tp=document.getElementById('tip');
  const T=[
-  ['Comida','Las bayas y la comida curan. En Aletheia no hay pociones: cuida lo que recoges.'],
+  ['Comida','Las bayas y la comida curan. No hay pociones de vida: cuida lo que recoges.'],
   ['Esquivar','Esquivar da un instante de inmunidad. Úsalo justo antes del golpe, no después.'],
   ['Combate','Mira los hombros del rival: se echan atrás un momento antes de atacar.'],
   ['Fabricar','Dos haces de madera bastan para una lanza. Tiene más alcance que las manos.'],
   ['La luna','La luna es siempre roja. Preocúpate cuando salga más grande: es una Luna de Sangre y las criaturas cambian.'],
   ['Atributos','Reparte fuerza, agilidad, destreza con armas y resistencia. Cada uno cambia cómo juegas.'],
-  ['Vida corriente','No hace falta pelear: puedes llevar una tienda, comprar terrenos o investigar casos en Tingen.'],
+  ['Vida corriente','No hace falta pelear: puedes llevar una tienda, comprar terrenos o investigar casos.'],
   ['Tu casa','En el hogar se cocina, en el taller se fabrica y en tu cama se descansa.'],
   ['El libro','El relato inicial se puede saltar o releer: retrocede con ← o con el botón «Atrás».'],
-  ['Lamud','Habla con los vecinos. Algunos tienen encargos y otros conocieron a tus padres.'],
-  ['Descanso','Si caes, despiertas en la última cama donde dormiste. Sirven la tuya, un hotel o una iglesia de Nix.'],
+  ['Vecinos','Habla con la gente. Algunos tienen encargos y otros conocieron a tus padres.'],
+  ['Descanso','Si caes, despiertas en la última cama donde dormiste. Sirven la tuya, un hotel o tu iglesia.'],
   ['La cámara','Con Z y X giras la vista. En el teléfono, usa el botón de girar.'],
   ['Exploración','Sal del sendero: los claros guardan recursos, rastros y encuentros que no verás en el camino.'],
   ['Recoger','Acércate a un objeto y pulsa E (o el botón táctil) para recogerlo.']
  ];
+ if(EN)T.splice(0,T.length,
+  ['Food','Berries and food heal you. There are no healing potions, so look after what you gather.'],
+  ['Dodging','A dodge makes you untouchable for an instant. Use it just before the blow lands, not after.'],
+  ['Combat','Watch your rival’s shoulders: they draw back a moment before the attack.'],
+  ['Crafting','Two bundles of wood are enough for a spear. It reaches further than your hands.'],
+  ['The moon','The moon is always red. Worry when it rises larger: that is a Blood Moon, and creatures change.'],
+  ['Attributes','Share points between strength, agility, weapon skill and endurance. Each one changes how you play.'],
+  ['Ordinary life','You don’t have to fight: you can run a shop, buy land or investigate cases.'],
+  ['Your home','Cook at the hearth, craft in the workshop and rest in your bed.'],
+  ['The book','You can skip or reread the opening story: go back with ← or the “Back” button.'],
+  ['Neighbours','Talk to people. Some have errands for you, and others knew your parents.'],
+  ['Rest','If you fall, you wake in the last bed you slept in: your own, a hotel or your church.'],
+  ['The camera','Z and X turn the view. On a phone, use the turn button.'],
+  ['Exploring','Leave the path: clearings hide resources, tracks and encounters you won’t see from the road.'],
+  ['Picking up','Walk up to an object and press E (or the touch button) to pick it up.']);
  let ti=Math.random()*T.length|0;
- const show=()=>{tp.style.opacity=0;setTimeout(()=>{const t=T[ti++%T.length];tp.innerHTML='<b>Consejo · '+t[0]+'</b>'+t[1];tp.style.opacity=1},350)};
+ const show=()=>{tp.style.opacity=0;setTimeout(()=>{const t=T[ti++%T.length];tp.innerHTML='<b>'+DI('Consejo','Tip')+' · '+t[0]+'</b>'+t[1];tp.style.opacity=1},350)};
  show();const iv=setInterval(()=>{if(L.hidden){clearInterval(iv);return}show()},5200);
  // Fotogramas reales del personaje (32×38), exportados del juego.
  const SPR=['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'].map(s=>{const i=new Image();i.src='data:image/png;base64,'+s;return i});
@@ -113,12 +142,12 @@ details p{max-width:76ch}
   ['#050b22','#1d2a5e','#3b4a86','#5d6fae'].forEach((col,i)=>sky.addColorStop(i/3,col));
   box(0,0,W,H,sky);
   for(let i=0;i<W;i++)box(r()*W,r()*135,1,1,r()<.12?'#fffdd9':'#c3dafa66');
-  // Luna llena y pálida (la noche azul: la luna carmesí no es de este mundo tranquilo).
-  glow(X,Y,90,'#7f96ff55');glow(X,Y,46,'#fff0c455');
+  // Luna llena y roja, que en este mundo es lo normal.
+  glow(X,Y,90,'#ff6f7a44');glow(X,Y,46,'#ff9a8a55');
   for(let j=-30;j<=30;j++){
    const n=Math.floor(Math.sqrt(30*30-j*j));
-   box(X-n,Y+j,n*2+1,1,'rgb(246,'+Math.floor(236-Math.abs(j)*.5)+','+Math.floor(214-j*.6)+')');
-   if(r()<.5)box(X-n+r()*n,Y+j,r()*n,1,'#8d91c444');
+   box(X-n,Y+j,n*2+1,1,'rgb('+Math.floor(222-Math.abs(j)*.5)+','+Math.floor(84-j*.4)+','+Math.floor(92-j*.3)+')');
+   if(r()<.5)box(X-n+r()*n,Y+j,r()*n,1,'#7a203a44');
   }
   for(let i=0;i<50;i++){const x=r()*W,y=55+r()*66;for(let j=0;j<6;j++)box(x+r()*34,y+r()*4,4+r()*30,1,'#b8c8ff1a')}
   const fir=(x,y,h,col)=>{box(x,y-h,1,h,col);for(let j=2;j<h*.92;j++){const n=Math.floor((.4+r()*.6)*j*.26);box(x-n,y-h+j,2*n+1,1,col)}};
@@ -180,26 +209,39 @@ details p{max-width:76ch}
 </script>
 </section>
 <footer><span class="hint-desktop"><kbd>WASD</kbd> Caminar · <kbd>Mayús</kbd> Correr · <kbd>Espacio</kbd> Esquivar · <kbd>J</kbd> Atacar</span>
-<span><kbd>E</kbd> Recoger o hablar · <kbd>Q</kbd> Comer · <kbd>C</kbd> Fabricar · <kbd>1–8</kbd> Barra rápida</span></footer>
+<span><kbd>E</kbd> Recoger o hablar · <kbd>Q</kbd> Comer · <kbd>C</kbd> Fabricar · <kbd>L</kbd> Misiones · <kbd>1–8</kbd> Barra rápida</span></footer>
 <aside>
 <details><summary>¿Por dónde empiezo?</summary>
-<p>Elige tu aspecto y pulsa «Comenzar la noche». Usa Intro para pasar el relato. Empiezas en tu casa. Sal por la puerta con E y ve hacia la izquierda: el sacerdote está en la plaza de la aldea. Con dos haces de madera se fabrica una lanza (C). El camino de la derecha lleva al puente y a los primeros enemigos. Si la noche se vuelve roja, los enemigos se fortalecen hasta que vuelve el azul.</p>
+<p>Elige tu aspecto y tu iglesia. Usa Intro para pasar el relato. Empiezas en tu casa. Sal por la puerta con E y habla con el sacerdote: la flecha del minimapa indica hacia dónde. Con L abres tus misiones y eliges cuál seguir. Con dos haces de madera se fabrica una lanza (C).</p>
 </details>
 <p>Demo técnica · Funciona con teclado y ratón en computador y con controles táctiles en Android. En iOS no está probada. La partida se guarda en este navegador.</p>
 </aside>
 </main>
+<script>
+if(EN){
+ const set=(q,h)=>{const e=document.querySelector(q);if(e)e.innerHTML=h};
+ set('#rotate strong','Turn your phone');set('#rotate p','Aletheia is played in landscape.');
+ set('header a','← Story');set('#full','Full screen');set('#status','Preparing the village…');set('#retry','Try again');
+ document.getElementById('game').setAttribute('aria-label','Aletheia. Adventure demo with keyboard, mouse or touch.');
+ set('footer .hint-desktop','<kbd>WASD</kbd> Walk · <kbd>Shift</kbd> Run · <kbd>Space</kbd> Dodge · <kbd>J</kbd> Attack');
+ set('footer span:last-child','<kbd>E</kbd> Pick up or talk · <kbd>Q</kbd> Eat · <kbd>C</kbd> Craft · <kbd>L</kbd> Missions · <kbd>1–8</kbd> Quick bar');
+ set('aside summary','Where do I start?');
+ set('aside details p','Choose your look and your church. Press Enter to move through the story. You start at home. Go out through the door with E and talk to the priest: the arrow under the minimap points the way. L opens your missions, where you can choose which one to follow. Two bundles of wood make a spear (C).');
+ set('aside > p','Technical demo · Works with keyboard and mouse on a computer and with touch controls on Android. Not tested on iOS. Your game is saved in this browser.');
+}
+</script>
 <script>
 const el=id=>document.getElementById(id);
 const game=el('game');
 el('retry').onclick=()=>location.reload();
 function fail(error){
  console.error(error);
- el('status').textContent='No se pudo iniciar el juego. Prueba con una versión reciente de Chrome, Safari, Edge o Firefox y con la aceleración gráfica activada.';
+ el('status').textContent=DI('No se pudo iniciar el juego. Prueba con una versión reciente de Chrome, Safari, Edge o Firefox y con la aceleración gráfica activada.','The game could not start. Try a recent version of Chrome, Safari, Edge or Firefox with graphics acceleration turned on.');
  el('bar').hidden=true;
  el('retry').hidden=false;
 }
 // Tools/PublishDemo.ps1 sustituye 'dev' por un hash del .wasm para que el navegador no reutilice una compilación vieja.
-const BUILD='b1fc3ec0ee';
+const BUILD='00d7207647';
 const q=BUILD==='dev'?'':'?v='+BUILD;
 function webgl2(){try{return !!document.createElement('canvas').getContext('webgl2')}catch(e){return false}}
 // Chrome para Android: el manejador de toques de Unity Web lanza SuspendError. La página intercepta los toques y se los
@@ -241,7 +283,7 @@ function bridgeTouches(){
 if(coarse)bridgeTouches();
 function launch(){
  el('bar').hidden=false;
- el('status').textContent='Preparando el pueblo…';
+ el('status').textContent=DI('Preparando el pueblo…','Preparing the village…');
  if(!webgl2())return fail(new Error('WebGL2 no disponible'));
  const loader=document.createElement('script');
  loader.src='Build/Web.loader.js'+q;
@@ -253,7 +295,7 @@ function launch(){
      companyName:'Aletheia',productName:'Aletheia',productVersion:'0.1',devicePixelRatio:matchMedia('(pointer:coarse)').matches?Math.min(devicePixelRatio||1,2):1
    },progress=>{
      el('bar').value=progress;window.loadProgress=progress;
-     el('status').textContent=progress<.99?'Cargando el valle · '+Math.floor(progress*100)+' %':'Iniciando el juego…';
+     el('status').textContent=progress<.99?DI('Cargando el mundo · ','Loading the world · ')+Math.floor(progress*100)+' %':DI('Iniciando el juego…','Starting the game…');
    });
    el('load').hidden=true;
    game.focus({preventScroll:true});
