@@ -66,7 +66,7 @@ details p{max-width:76ch}
 <body>
 <script>
 // Versión: PublishDemo.ps1 cambia 'dev' por un hash para que el navegador no reutilice archivos viejos.
-const BUILD='2c5e3a14c2';
+const BUILD='309b9a4b25';
 const q=BUILD==='dev'?'':'?v='+BUILD;
 // El idioma sale del país, con la misma regla que el juego (Voice.jslib): español en España y Latinoamérica, inglés en el resto.
 const HISPANO=(()=>{try {
@@ -275,7 +275,7 @@ function launch(){
  loader.onload=async()=>{
   try{
    const unity=unityRef=await createUnityInstance(game,{
-     dataUrl:'Build/Web.data'+q,frameworkUrl:'Build/Web.framework.js'+q,codeUrl:'Build/Web.wasm'+q,
+     dataUrl:'Build/Web.data.unityweb'+q,frameworkUrl:'Build/Web.framework.js.unityweb'+q,codeUrl:'Build/Web.wasm.unityweb'+q,
      companyName:'Aletheia',productName:'Aletheia',productVersion:'0.1',devicePixelRatio:matchMedia('(pointer:coarse)').matches?Math.min(devicePixelRatio||1,2):1
    },progress=>{
      el('bar').value=progress;window.loadProgress=progress;
